@@ -1,0 +1,213 @@
+:root {
+  --paper: #f6f7f2;
+  --white: #fffefa;
+  --ink: #20342f;
+  --muted: #50655c;
+  --teal: #146a58;
+  --deep: #154b41;
+  --mint: #e9f2e9;
+  --line: #dce4db;
+  --shadow: 0 4px 12px #182b2210;
+  --display: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+h3 {letter-spacing: 0}
+[data-focus="heading"]:focus {outline: none}
+.welcome h1 {letter-spacing: -.035em}
+.eyebrow {
+  text-transform: none;
+  letter-spacing: .015em;
+  font-size: .8125rem;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.brand strong {font-family: var(--display); letter-spacing: -.015em}
+.brandmark {box-shadow: none}
+.surface {box-shadow: none}
+.topbar .chip {border: 0; padding-inline: 8px; background: transparent}
+.topbar .teacher-label {background: #fff2ce}
+.btn, .icon-btn, .user-icon, .choice, .tab-btn, .role-btn {
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.btn, .icon-btn, .user-icon, .choice, .tab-btn, .role-btn {min-height: 44px}
+.icon-btn, .user-icon {min-width: 44px}
+.btn:active:not(:disabled) {transform: none}
+.btn:not(.secondary):not(.danger):not(.gold):active {background: var(--deep)}
+.btn.secondary:active, .choice:active, .role-btn:active, .tab-btn:active {background: #ddeee3}
+.text-btn, .back {min-height: 40px}
+.section-head {margin: 24px 0 12px}
+.chapter-mini, .mission-card {padding: 12px; gap: 12px}
+.chapter-mini .marker-icon, .mission-card .marker-icon {
+  border-radius: 0;
+  background: transparent;
+  width: 24px;
+}
+.stats-grid {
+  gap: 0;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 12px;
+}
+.stat {border: 0; border-radius: 0; padding: 12px 16px; background: transparent}
+.stat + .stat {border-inline-start: 1px solid var(--line)}
+.stat .stat-top {margin-bottom: 8px}
+.stat .stat-top span:first-child,
+.stat:nth-child(n) .stat-top span:first-child {
+  width: 16px;
+  height: 20px;
+  background: transparent;
+  color: var(--teal);
+}
+.stat-top b {font-size: .8125rem; font-weight: 600; overflow-wrap: anywhere}
+.stat-top strong {font-size: .9375rem; font-weight: 650}
+.stat progress {height: 4px}
+.map-frame {box-shadow: var(--shadow)}
+.next-card {
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+}
+.next-card::before {content: none}
+.next-card .eyebrow {color: var(--teal); margin-bottom: 12px}
+.next-card p {color: var(--muted); font-size: .9375rem; margin-top: 8px}
+.next-card .reward-line {color: var(--muted); margin-bottom: 8px}
+.next-card .btn {justify-content: space-between}
+.home-stages {margin-top: 16px}
+.home-stages .study-stages {
+  margin: 0;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.home-stages .study-stages li {font-size: .8125rem}
+.home-stages .study-stages li + li {margin: 0}
+.home-stages .study-stages li + li::before {display: none}
+.home-stages .study-stages li span {width: 28px; height: 28px}
+.chapter-strip {gap: 8px}
+.practice-next .marker-icon,
+.theory-idea .marker-icon {background: #e7f1e8; color: var(--teal)}
+.theory-head {
+  margin: 12px 0 24px;
+  display: grid;
+  gap: 16px;
+}
+.theory-head h1 {max-width: 26ch; font-size: clamp(2rem, 4.4vw, 3.625rem)}
+.theory-head p {color: var(--muted); margin-top: 12px; max-width: 62ch; font-size: 1.0625rem}
+.study-stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.study-stages li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.study-stages li span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.study-stages li[aria-current] {color: var(--deep)}
+.study-stages li[aria-current] span {background: var(--teal); border-color: var(--teal); color: white}
+.study-stages li + li::before {content: ""; width: 16px; height: 1px; background: #92ac9d}
+.theory-grid {display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px}
+.theory-panel {padding: 24px; border-radius: 16px}
+.theory-panel > h2 {font-size: 1.375rem}
+.theory-ideas {display: grid; gap: 0; margin-top: 8px}
+.theory-idea {
+  display: grid;
+  grid-template-columns: 36px minmax(0,1fr);
+  gap: 12px;
+  align-items: start;
+  padding-block: 16px;
+}
+.theory-idea + .theory-idea {border-top: 1px solid var(--line)}
+.theory-idea p, .worked-example p, .mascot-note p {margin-top: 8px; color: var(--muted)}
+.theory-idea h3, .worked-example h3, .mascot-note h3 {font-size: 1.125rem; line-height: 1.3}
+.worked-example {
+  border: 1px solid #e5d9b4;
+  border-inline-start: 4px solid #ba9141;
+  background: #fbf6e7;
+  border-radius: 12px;
+  padding: 20px;
+}
+.worked-example .eyebrow {color: #705724}
+.worked-example p {color: #5a5749}
+.mascot-note {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  background: #eaf3eb;
+  border: 1px solid #d8e7d9;
+  border-radius: 12px;
+}
+.mascot-pic svg {display: block; width: 100%; height: auto}
+.practice-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.practice-next > .row {flex-wrap: nowrap; gap: 12px}
+.practice-next h2 {font-size: 1.25rem}
+.practice-next p {color: var(--muted); margin-top: 4px}
+.practice-next .btn {flex: none}
+.mission-top + .study-stages {margin: 0 0 12px}
+.teacher-slide > .theory-ideas {margin-top: 0}
+.teacher-slide .theory-idea p {font-size: 1rem}
+.teacher-project .teacher-slide .theory-idea p {font-size: clamp(1.125rem, 1.7vw, 1.5rem)}
+.key-display {background: #eaf3eb}
+.key-display svg {filter: none}
+.sort-stage {background: #edf4e9}
+.celebrate {animation-timing-function: var(--ease)}
+@media (max-width: 1080px) {
+  .next-card {padding: 16px; gap: 16px}
+  .stat {padding: 12px 8px}
+}
+@media (max-width: 720px) {
+  .theory-grid {grid-template-columns: minmax(0, 1fr)}
+  .theory-panel {padding: 16px}
+  .theory-head {margin: 8px 0 16px}
+}
+@media (max-width: 610px) {
+  .theory-head p {font-size: 1rem}
+  .home-stages .study-stages {flex-direction: row}
+  .home-stages .study-stages li + li::before {display: block}
+  .stats-grid {gap: 0}
+  .stat:nth-child(odd) {border-inline-start: 0}
+  .stat:nth-child(n+3) {border-top: 1px solid var(--line)}
+  .theory-idea {padding-block: 12px}
+  .mascot-note {grid-template-columns: 64px minmax(0, 1fr); gap: 12px}
+  .practice-next {display: grid; padding: 16px 4px; gap: 12px}
+  .map-full {width: 44px; height: 44px}
+  .topbar .user-icon {min-width: 44px; min-height: 44px}
+  .house-index .tab-btn {min-height: 44px}
+}
