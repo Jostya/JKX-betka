@@ -1,0 +1,103 @@
+.district-hero {
+  display: grid; grid-template-columns: minmax(270px, .82fr) minmax(0, 1.3fr);
+  grid-template-areas: "copy art"; min-height: 335px; overflow: hidden; border-radius: 27px; background: #193a34;
+}
+.district-hero > img { grid-area: art; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 54% 53%; }
+.district-copy {
+  grid-area: copy; padding: clamp(24px, 4vw, 50px); display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center; color: #fff;
+}
+.district-label { display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; color: #c6e3d7; }
+.district-label svg { width: 18px; height: 18px; }
+.district-copy h2 { margin-top: 16px; font-size: clamp(1.9rem, 4vw, 3.2rem); letter-spacing: -.055em; }
+.district-copy p { margin-top: 12px; margin-bottom: 23px; color: #e4eeea; max-width: 33ch; }
+.district-copy .primary { background: var(--amber); color: #233228; }
+.district-copy .primary:hover { background: #fce9b3; }
+.course { margin-top: 30px; }
+.lesson-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.lesson-card {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: stretch;
+  min-height: 125px; border: 1px solid var(--line); border-radius: 15px; overflow: hidden;
+  background: var(--white); text-decoration: none;
+}
+.lesson-card:hover { border-color: var(--brand); }
+.lesson-art { min-width: 0; position: relative; background: var(--mint); }
+.lesson-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.theme-house img { object-position: 33% center; }
+.theme-neighbors img { object-position: 48% center; }
+.lesson-info { display: grid; align-content: center; gap: 5px; padding: 11px 12px; }
+.lesson-info strong { line-height: 1.24; overflow-wrap: anywhere; }
+.lesson-info small, .lesson-state { display: flex; align-items: center; gap: 4px; font-size: .83rem; color: var(--muted); }
+.lesson-info svg { width: 15px; height: 15px; }
+.lesson-state.done { color: var(--brand); font-weight: 650; }
+
+.game-feature {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; border-radius: var(--radius); overflow: hidden;
+  background: var(--white); border: 1px solid var(--line);
+}
+.game-feature img { width: 100%; height: 100%; object-fit: cover; }
+.game-feature > div { padding: clamp(18px, 4vw, 42px); }
+.game-feature p { margin: 12px 0; }
+.game-feature .hint { margin-bottom: 0; }
+.progress-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 610px; }
+.progress-summary div {
+  display: grid; align-content: center; background: var(--mint); padding: 17px; border-radius: 14px;
+}
+.progress-summary strong { font-size: clamp(1.45rem, 4vw, 2.25rem); color: var(--brand); }
+.progress-list { margin-top: 26px; max-width: 720px; }
+.progress-list h2 { margin-bottom: 12px; }
+.progress-list > p { margin-bottom: 12px; }
+.award-row {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 8px;
+}
+.award-row p { color: var(--muted); overflow-wrap: anywhere; }
+.award-row b { white-space: nowrap; font-size: .9rem; }
+
+.lesson-page { max-width: 850px; }
+.lesson-steps { display: flex; gap: 16px; margin-bottom: 12px; }
+.lesson-steps span { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; color: var(--muted); }
+.lesson-steps .active { border-bottom: 3px solid var(--brand); color: var(--brand); font-weight: 720; }
+.lesson-panel {
+  padding: clamp(16px, 4vw, 36px); background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.theory-text { margin: 14px 0 20px; display: grid; gap: 13px; max-width: 68ch; white-space: pre-line; overflow-wrap: anywhere; }
+.lesson-actions { margin-top: 17px; }
+.lesson-panel fieldset { min-inline-size: 0; padding: 0; margin: 22px 0 0; border: 0; }
+.lesson-panel legend { font-size: clamp(1.1rem, 3vw, 1.45rem); font-weight: 710; margin-bottom: 13px; }
+.answer {
+  display: flex; gap: 11px; align-items: center; min-height: 51px; padding: 9px 13px;
+  border-radius: 12px; border: 1px solid var(--line); margin-bottom: 8px; cursor: pointer;
+}
+.answer:hover { border-color: var(--brand); }
+.answer:has(input:checked) { background: var(--mint); border-color: var(--brand); }
+.answer input { width: 19px; height: 19px; accent-color: var(--brand); flex: none; margin: 0; }
+.answer span { overflow-wrap: anywhere; }
+.answer-hint { color: var(--brand); font-weight: 630; margin: 12px 0; }
+.answer-hint:empty { display: none; }
+.theory-details { margin-top: 15px; }
+summary { min-height: 44px; padding-block: 9px; color: var(--brand); cursor: pointer; font-weight: 700; }
+.success-panel h2 { margin-top: 12px; }
+.success-panel > p { margin: 8px 0 15px; }
+.success-panel details { margin-top: 10px; }
+
+@media (max-width: 1160px) {
+  .lesson-card { grid-template-columns: 54px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+ .district-hero { grid-template: auto auto / 1fr; grid-template-areas: "art" "copy"; min-height: auto; }
+  .district-hero > img { height: clamp(138px, 34vw, 235px); object-position: 51% 53%; }
+  .district-copy { padding: 20px; }
+  .district-copy h2 { margin-top: 7px; }
+  .district-copy p { margin-top: 7px; margin-bottom: 15px; }
+  .lesson-grid { grid-template-columns: 1fr; gap: 8px; }
+  .lesson-card { grid-template-columns: 72px minmax(0, 1fr); min-height: 88px; }
+  .lesson-info { padding: 9px 12px; gap: 2px; }
+  .game-feature { grid-template-columns: 1fr; }
+  .game-feature img { height: clamp(160px, 50vw, 310px); }
+}
+@media (max-width: 420px) {
+ .district-hero { border-radius: 18px; }
+  .course { margin-top: 24px; }
+}

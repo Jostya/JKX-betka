@@ -1,0 +1,97 @@
+import { escape, heading, icon, illustrations, link } from '../app/ui.js';
+import { limits, themes } from '../core/lesson.js';
+
+export const emptyQuestion = () => ({ prompt: '', options: ['', '', ''], correct: null, explanation: '' });
+
+export const newDraft = () => ({
+  id: crypto.randomUUID(),
+  created: Date.now(),
+  status: 'draft',
+  source: 'teacher',
+  title: '', summary: '', minutes: 8, theory: '', theme: 'house', questions: [emptyQuestion()],
+});
+
+export function teacherHome(lessons, progress) {
+  const drafts = lessons.filter(lesson => lesson.status === 'draft');
+  const published = lessons.filter(lesson => lesson.status === 'published');
+  return `<div class="teacher-heading">
+      ${heading('Мои уроки', 'Готовьте материалы для учеников и следите за прохождением.')}
+      ${link('#/teacher/new', 'Создать урок')}
+    </div>
+    <p class="notice">В демо есть один учебный профиль. Черновики, публикации и результаты хранятся в этом браузере.</p>
+    <div class="teacher-stats"><div><strong>${drafts.length}</strong>Черновики</div><div><strong>${published.length}</strong>Публикации</div><div><strong>${published.filter(lesson => progress[lesson.id]?.completed).length}</strong>Пройдено</div></div>
+    <section class="teacher-list"><h2>Черновики</h2>
+      ${drafts.length ? drafts.map(lesson => row(lesson, progress[lesson.id])).join('') : '<p class="muted">Создайте урок, чтобы начать работу над черновиком.</p>'}
+    </section>
+    <section class="teacher-list"><h2>Опубликованные уроки</h2>${published.map(lesson => row(lesson, progress[lesson.id])).join('')}</section>`;
+}
+
+function row(lesson, progress) {
+  const draft = lesson.status === 'draft';
+  return `<article class="teacher-row">
+    <img src="legacy/assets/${illustrations[lesson.theme]}" alt="" loading="lazy">
+    <div><h3>${escape(lesson.title || 'Урок без названия')}</h3>
+    <p>${draft ? 'Черновик' : (lesson.source === 'course' ? 'Стартовый курс' : 'Урок учителя') + ' · ' + (progress?.completed ? 'пройден' : progress?.next ? 'в процессе' : 'ожидает ученика')}</p></div>
+    ${link((draft ? '#/teacher/edit/' : '#/teacher/preview/') + lesson.id, draft ? 'Редактировать' : 'Посмотреть', 'secondary')}
+  </article>`;
+}
+
+const themeNames = { house: 'Дом', services: 'Службы', neighbors: 'Соседи' };
+
+export function editor(lesson, message = '') {
+  return `<div class="editor">
+    <a class="back-link" href="#/teacher">К моим урокам</a>
+    ${heading(lesson.revision ? 'Редактировать урок' : 'Новый урок', 'Подготовьте короткую теорию и практику. PDF можно приложить как дополнительный материал.')}
+    <form id="editor" novalidate>
+      <section class="editor-panel"><h2>Материал урока</h2>
+        <label>Название<input name="title" maxlength="${limits.title}" value="${escape(lesson.title)}" required></label>
+        <label>Описание для карточки<textarea name="summary" rows="2" maxlength="${limits.summary}" required>${escape(lesson.summary)}</textarea></label>
+        <div class="editor-columns">
+          <label>Тема<select name="theme">${themes.map(theme => `<option value="${theme}" ${theme === lesson.theme ? 'selected' : ''}>${themeNames[theme]}</option>`).join('')}</select></label>
+          <label>Длительность, мин<input name="minutes" type="number" min="1" max="45" value="${lesson.minutes || ''}" required></label>
+        </div>
+        <label>Теория<textarea name="theory" rows="6" maxlength="${limits.theory}" required>${escape(lesson.theory)}</textarea></label>
+        <label>Файл урока <span class="hint">PDF, до 10 МБ</span><input name="pdf" type="file" accept=".pdf,application/pdf"></label>
+        ${lesson.pdf ? `<label class="check-label"><input type="checkbox" name="removePdf"> Убрать файл «${escape(lesson.pdf.name)}»</label>` : ''}
+      </section>
+      <section class="editor-panel"><h2>Миссия</h2><div id="questions">${lesson.questions.map(questionEditor).join('')}</div>
+        <button type="button" class="button secondary" data-action="add-question" ${lesson.questions.length === 5 ? 'disabled' : ''}>${icon('plus')} Добавить вопрос</button>
+      </section>
+      <p class="editor-feedback" id="editor-feedback" role="status" tabindex="-1">${escape(message)}</p>
+      <div class="editor-actions">
+        <button class="button secondary" name="intent" value="save">Сохранить черновик</button>
+        <button class="button secondary" name="intent" value="preview">Предпросмотр</button>
+        <button class="button primary" name="intent" value="publish">Опубликовать урок</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+export function questionEditor(question, i, questions) {
+  return `<fieldset class="question-editor"><legend>Вопрос ${i + 1}</legend>
+    <label>Ситуация или вопрос<textarea name="prompt-${i}" rows="2" maxlength="${limits.question}" required>${escape(question.prompt)}</textarea></label>
+    <div class="option-head"><span>Варианты ответа</span><span>Верно</span></div>
+    ${question.options.map((option, j) => `<div class="option-input"><input aria-label="Вариант ${j + 1}, вопрос ${i + 1}" name="option-${i}-${j}" maxlength="${limits.option}" value="${escape(option)}" required><label class="correct-answer"><input type="radio" name="correct-${i}" value="${j}" aria-label="Вариант ${j + 1} правильный, вопрос ${i + 1}" ${j === question.correct ? 'checked' : ''}></label></div>`).join('')}
+    <label>Объяснение ответа<textarea name="explanation-${i}" rows="2" maxlength="${limits.explanation}" required>${escape(question.explanation)}</textarea></label>
+    <button class="button text" type="button" data-action="remove-question" data-index="${i}" ${questions.length === 1 ? 'disabled' : ''}>Убрать вопрос ${i + 1}</button>
+  </fieldset>`;
+}
+
+export function readEditor(form, draft) {
+  const formData = new FormData(form);
+  const value = name => formData.get(name)?.trim() ?? '';
+  return {
+    ...draft,
+    title: value('title'),
+    summary: value('summary'),
+    theme: value('theme'),
+    minutes: Number(value('minutes')),
+    theory: value('theory'),
+    questions: draft.questions.map((_, i) => ({
+      prompt: value('prompt-' + i),
+      options: [0, 1, 2].map(j => value('option-' + i + '-' + j)),
+      correct: formData.has('correct-' + i) ? Number(value('correct-' + i)) : null,
+      explanation: value('explanation-' + i),
+    })),
+  };
+}
