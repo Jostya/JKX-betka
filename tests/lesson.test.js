@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { introLessons } from '../apps/web/src/content/lessons.js';
-import { earnedXp, recordCorrect, validateLesson, validatePdf } from '../apps/web/src/core/lesson.js';
+import { chooseNextLesson, earnedXp, isCorrect, openStep, recordCorrect, validateLesson, validatePdf } from '../apps/web/src/core/lesson.js';
 
 const [lesson] = introLessons;
 
@@ -30,6 +30,34 @@ test('неверный ответ, прежний и будущий шаги н�
   const done = recordCorrect(lesson, next, 1, 1);
   assert.equal(recordCorrect(lesson, done, 1, 1), done);
   assert.equal(earnedXp([lesson], { [lesson.id]: done }), 30);
+});
+
+test('маршрут предлагает последний начатый урок и учитывает прежний формат прогресса', () => {
+  const [first, second, third] = introLessons;
+  const old = { next: 1 };
+  const progress = {
+    [first.id]: old,
+    [second.id]: openStep(undefined, 'mission', 10),
+    [third.id]: openStep(undefined, 'theory', 15),
+  };
+  assert.equal(chooseNextLesson(introLessons, progress), third);
+  assert.equal(openStep(progress[second.id], 'theory', 20).phase, 'mission');
+  assert.equal(openStep(old, 'theory', 20).next, 1);
+  assert.equal(chooseNextLesson(introLessons, { [first.id]: { completed: true } }), second);
+});
+
+test('решение задачи с несколькими полями не зависит от порядка выбора', () => {
+  const service = introLessons[1];
+  const checklist = service.questions[1];
+  const active = { next: 1, phase: 'mission', startedAt: 100 };
+  assert.equal(isCorrect(checklist, [1, 0]), true);
+  assert.equal(isCorrect(checklist, [0, 0]), false);
+  assert.equal(isCorrect(checklist, [0]), false);
+  assert.equal(recordCorrect(service, active, 1, [1, 2]), active);
+  const complete = recordCorrect(service, active, 1, [1, 0]);
+  assert.deepEqual(complete, { ...active, next: 2, completed: true });
+  assert.equal(openStep(complete, 'theory', 200), complete);
+  assert.equal(recordCorrect(service, complete, 1, [0, 1]), complete);
 });
 
 test('прикрепление PDF проверяет расширение, размер и сигнатуру', async () => {

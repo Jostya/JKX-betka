@@ -1,24 +1,34 @@
-import { escape, heading, icon, illustrations, link } from '../app/ui.js';
+import { escape, heading, icon, link, topicIcons } from '../app/ui.js';
 import { limits, themes } from '../core/lesson.js';
 
 export const emptyQuestion = () => ({ prompt: '', options: ['', '', ''], correct: null, explanation: '' });
 
+function createDraftId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
 export const newDraft = () => ({
-  id: crypto.randomUUID(),
+  id: createDraftId(),
   created: Date.now(),
   status: 'draft',
   source: 'teacher',
   title: '', summary: '', minutes: 8, theory: '', theme: 'house', questions: [emptyQuestion()],
 });
 
-export function teacherHome(lessons, progress) {
+export function teacherHome(lessons, progress, publishedTitle) {
   const drafts = lessons.filter(lesson => lesson.status === 'draft');
   const published = lessons.filter(lesson => lesson.status === 'published');
   return `<div class="teacher-heading">
-      ${heading('Мои уроки', 'Готовьте материалы для учеников и следите за прохождением.')}
+      ${heading('Мои уроки', 'Создайте урок, проверьте его глазами ученика и опубликуйте в маршруте.')}
       ${link('#/teacher/new', 'Создать урок')}
     </div>
-    <p class="notice">В демо есть один учебный профиль. Черновики, публикации и результаты хранятся в этом браузере.</p>
+    ${publishedTitle ? `<p class="notice" role="status">Урок «${escape(publishedTitle)}» опубликован. Ученик увидит его в разделе «От учителя».</p>` : ''}
+    <p class="teacher-context">${icon('route')} <span><strong>Курс «Основы ЖКХ»</strong><br>Публикации и результаты одного учебного профиля в этом браузере.</span></p>
     <div class="teacher-stats"><div><strong>${drafts.length}</strong>Черновики</div><div><strong>${published.length}</strong>Публикации</div><div><strong>${published.filter(lesson => progress[lesson.id]?.completed).length}</strong>Пройдено</div></div>
     <section class="teacher-list"><h2>Черновики</h2>
       ${drafts.length ? drafts.map(lesson => row(lesson, progress[lesson.id])).join('') : '<p class="muted">Создайте урок, чтобы начать работу над черновиком.</p>'}
@@ -28,10 +38,11 @@ export function teacherHome(lessons, progress) {
 
 function row(lesson, progress) {
   const draft = lesson.status === 'draft';
+  const status = progress?.completed ? 'пройден' : (progress?.phase || progress?.next) ? 'в процессе' : 'ожидает ученика';
   return `<article class="teacher-row">
-    <img src="legacy/assets/${illustrations[lesson.theme]}" alt="" loading="lazy">
+    <span class="tile-icon theme-${lesson.theme}">${icon(topicIcons[lesson.theme])}</span>
     <div><h3>${escape(lesson.title || 'Урок без названия')}</h3>
-    <p>${draft ? 'Черновик' : (lesson.source === 'course' ? 'Стартовый курс' : 'Урок учителя') + ' · ' + (progress?.completed ? 'пройден' : progress?.next ? 'в процессе' : 'ожидает ученика')}</p></div>
+    <p>${draft ? 'Черновик' : (lesson.source === 'course' ? 'Стартовый курс' : 'Урок учителя') + ' · ' + status}</p></div>
     ${link((draft ? '#/teacher/edit/' : '#/teacher/preview/') + lesson.id, draft ? 'Редактировать' : 'Посмотреть', 'secondary')}
   </article>`;
 }
@@ -61,7 +72,7 @@ export function editor(lesson, message = '') {
       <div class="editor-actions">
         <button class="button secondary" name="intent" value="save">Сохранить черновик</button>
         <button class="button secondary" name="intent" value="preview">Предпросмотр</button>
-        <button class="button primary" name="intent" value="publish">Опубликовать урок</button>
+        <button class="button primary" name="intent" value="publish">Опубликовать в курс</button>
       </div>
     </form>
   </div>`;

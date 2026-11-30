@@ -1,4 +1,4 @@
-import { recordCorrect } from './lesson.js';
+import { openStep, recordCorrect } from './lesson.js';
 
 const database = new Promise((resolve, reject) => {
   const request = indexedDB.open('shkola-zhkh', 1);
@@ -51,6 +51,19 @@ export function saveLesson(draft, status) {
       const saved = { ...draft, status, revision: (draft.revision ?? 0) + 1 };
       store.put(saved);
       finish(saved);
+    };
+  });
+}
+
+export function startLesson(id, phase) {
+  return transaction(['progress'], 'readwrite', (tx, finish) => {
+    const store = tx.objectStore('progress');
+    const request = store.get(id);
+    request.onsuccess = () => {
+      const previous = request.result;
+      const current = openStep(previous, phase, Date.now());
+      if (current !== previous) store.put(current, id);
+      finish(current);
     };
   });
 }

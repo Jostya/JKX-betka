@@ -1,8 +1,8 @@
 import { heading, link, shell } from './ui.js';
 import { introLessons } from '../content/lessons.js';
-import { earnedXp, validateLesson, validatePdf } from '../core/lesson.js';
-import { listLessons, listProgress, saveAnswer, saveLesson } from '../core/repository.js';
-import { achievements, dashboard, games, lessonScreen } from '../student/screens.js';
+import { chooseNextLesson, isCorrect, validateLesson, validatePdf } from '../core/lesson.js';
+import { listLessons, listProgress, saveAnswer, saveLesson, startLesson } from '../core/repository.js';
+import { dashboard, lessonScreen } from '../student/screens.js';
 import { editor, emptyQuestion, newDraft, questionEditor, readEditor, teacherHome } from '../teacher/screens.js';
 
 const app = document.getElementById('app');
@@ -10,6 +10,7 @@ let activeLesson;
 let draft;
 let renderVersion = 0;
 let savedId;
+let publishedTitle;
 
 const route = () => location.hash.slice(2).split('/');
 const navigate = path => {
@@ -28,13 +29,16 @@ async function render(focus = true, focusMission = false) {
     const published = all.filter(lesson => lesson.status === 'published');
     const [area, page, id, step, task] = route();
     const teacher = area === 'teacher';
-    let screen = teacher ? 'book' : 'home';
+
     let body;
     activeLesson = null;
     draft = null;
 
     if (teacher) {
-      if (!page) body = teacherHome(all, progress);
+      if (!page) {
+        body = teacherHome(all, progress, publishedTitle);
+        publishedTitle = null;
+      }
       if (page === 'new') {
         draft = newDraft();
         body = editor(draft);
@@ -53,21 +57,21 @@ async function render(focus = true, focusMission = false) {
     } else if (area === 'lesson') {
       activeLesson = published.find(lesson => lesson.id === page);
       if (activeLesson) {
-        body = lessonScreen({ lesson: activeLesson, progress: progress[page], practice: id === 'mission' });
+        const lesson = activeLesson;
+        const stored = progress[page];
+        const practice = id === 'mission' || (!id && (stored?.phase === 'mission' || stored?.next > 0));
+        const current = stored?.completed ? stored : await startLesson(lesson.id, practice ? 'mission' : 'theory');
+        if (version !== renderVersion || from !== location.hash) return;
+        const next = chooseNextLesson(published.filter(item => item.id !== lesson.id), progress);
+        body = lessonScreen({ lesson, progress: current, practice, next, nextProgress: progress[next?.id] });
       }
-    } else if (area === 'games') {
-      screen = 'map';
-      body = games();
-    } else if (area === 'progress') {
-      screen = 'chart';
-      body = achievements(published, progress);
-    } else if (!area) {
+    } else if (!area || ['games', 'progress', 'record'].includes(area)) {
       body = dashboard(published, progress);
     }
 
     const fallback = heading('Страница недоступна', 'Выберите доступный урок в списке.') +
       link(teacher ? '#/teacher' : '#/', teacher ? 'Мои уроки' : 'К маршруту');
-    app.innerHTML = shell({ screen, teacher, xp: earnedXp(published, progress), body: body ?? fallback });
+    app.innerHTML = shell({ teacher, home: teacher ? !page : area !== 'lesson', body: body ?? fallback });
     const title = app.querySelector('h1');
     document.title = title.textContent + ' · Школа ЖКХ';
     if (focus) {
@@ -76,6 +80,9 @@ async function render(focus = true, focusMission = false) {
       if (mission) {
         mission.focus({ preventScroll: true });
         mission.scrollIntoView({ block: 'start' });
+      } else if (area === 'record') {
+        app.querySelector('#record')?.scrollIntoView({ block: 'start' });
+        app.querySelector('#skill-title')?.focus({ preventScroll: true });
       } else title.focus({ preventScroll: true });
     }
   } catch {
@@ -117,7 +124,10 @@ async function handleEditor(event) {
       return;
     }
     if (!form.isConnected) return;
-    if (intent === 'publish') navigate('#/teacher');
+    if (intent === 'publish') {
+      publishedTitle = saved.title;
+      navigate('#/teacher');
+    }
     else if (intent === 'preview') navigate('#/teacher/preview/' + saved.id);
     else {
       savedId = saved.id;
@@ -134,12 +144,20 @@ async function handleAnswer(form) {
   const lesson = activeLesson;
   const index = Number(form.dataset.index);
   const question = lesson.questions[index];
-  const answer = Number(new FormData(form).get('answer'));
+  const selected = new FormData(form).getAll('answer').map(Number);
+  const answer = question.kind === 'checklist' ? selected : selected[0];
   const status = form.querySelector('#answer-hint');
   const button = form.querySelector('button[type="submit"]');
 
-  if (answer !== question.correct) {
-    status.textContent = 'Попробуй ещё раз. Можно открыть теорию под заданием.';
+  if (button.disabled) return;
+  if (question.kind === 'checklist' && selected.length !== question.correct.length) {
+    status.textContent = 'Выбери два пункта и проверь решение.';
+    status.dataset.state = 'hint';
+    return;
+  }
+  if (!isCorrect(question, answer)) {
+    status.textContent = question.hint ?? 'Попробуй ещё раз. Разбор темы можно открыть ниже.';
+    status.dataset.state = 'hint';
     return;
   }
   button.disabled = true;
@@ -148,14 +166,36 @@ async function handleAnswer(form) {
     if (!form.isConnected) return;
     form.querySelectorAll('input').forEach(input => { input.disabled = true; });
     status.textContent = 'Верно. ' + question.explanation;
+    status.dataset.state = 'success';
+    const dispatchState = app.querySelector('#dispatch-state');
+    if (dispatchState) {
+      dispatchState.textContent = 'Принята';
+      dispatchState.dataset.state = 'success';
+    }
     button.outerHTML = '<button type="button" class="button primary" data-action="next">' +
       (index + 1 === lesson.questions.length ? 'К результату' : 'Следующая задача') + '</button>';
     form.querySelector('[data-action="next"]').focus({ preventScroll: true });
   } catch {
     button.disabled = false;
     status.textContent = 'Ответ не сохранился. Попробуй ещё раз.';
+    status.dataset.state = 'hint';
   }
 }
+
+app.addEventListener('change', event => {
+  if (event.target.name !== 'answer') return;
+  const list = app.querySelector('#dispatch-details');
+  if (!list) return;
+  const form = event.target.form;
+  const question = activeLesson.questions[Number(form.dataset.index)];
+  const details = new FormData(form).getAll('answer').map(index => question.options[Number(index)]);
+  if (!details.length) details.push('Выбери, что добавить в заявку.');
+  list.replaceChildren(...details.map(detail => {
+    const item = document.createElement('li');
+    item.textContent = detail;
+    return item;
+  }));
+});
 
 app.addEventListener('submit', event => {
   event.preventDefault();
