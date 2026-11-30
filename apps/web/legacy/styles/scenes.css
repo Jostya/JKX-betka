@@ -1,0 +1,42 @@
+.scene-game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 3vw, 26px);
+  padding: clamp(14px, 2.5vw, 24px);
+}
+.scene-column { display: grid; align-content: start; gap: 11px; min-width: 0; }
+.scene-column > p { color: var(--muted); }
+.activity-scene { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 13px; }
+.scene-tally, .scene-effects { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .85rem; }
+.scene-tally { padding: 10px 12px; border-radius: 9px; background: #edf4eb; }
+.scene-tally strong { color: var(--deep); }
+.scene-tally > span:last-child { margin-inline-start: auto; }
+.scene-control, .budget-tile { display: flex; gap: 8px; align-items: center; min-width: 0; min-height: 48px; padding: 8px; border: 1px solid #ccdcd1; background: #fcfdfb; border-radius: 10px; }
+.scene-control { text-align: left; color: var(--ink); font-weight: 660; overflow-wrap: anywhere; }
+.scene-control:not(:disabled):hover, .scene-control.dragover { border-color: var(--teal); background: #e6f3e9; }
+.scene-control > b { margin-inline-start: auto; color: var(--deep); }
+.scene-control .marker-icon { flex: 0 0 30px; height: 30px; }
+.dispatch-board, .scene-bins, .budget-tiles { display: grid; gap: 7px; }
+.dispatch-board, .scene-bins { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.scene-bins .bin { border-inline-start: 5px solid var(--bin); justify-content: start; }
+.scene-game .sort-stage { min-height: 94px; padding-block: 7px; }
+.scene-effects span { display: flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 7px; background: #f1f1ed; color: #586359; }
+.scene-effects .funded { background: #ddf1df; color: #245637; }
+.budget-tile { display: grid; grid-template-columns: auto minmax(0,1fr); }
+.budget-tile h3 { font-size: .91rem; }
+.budget-tile p { color: var(--muted); font-size: .81rem; }
+.budget-controls { display: flex; align-items: center; gap: 8px; grid-column: 2; }
+.budget-controls .btn { min-height: 44px; padding: 7px 9px; }
+.token-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.token-row i { width: 11px; height: 11px; border-radius: 50%; background: #eebe63; border: 1px solid #9b682c; }
+.neighbor-log { display: grid; gap: 6px; margin: 0; padding-inline-start: 21px; font-size: .84rem; }
+.scene-game .case-file[data-case-ticket][draggable="true"] { cursor: grab; }
+@media(max-width:760px) {
+  .scene-game { grid-template-columns: minmax(0,1fr); }
+  .scene-game .activity-scene { aspect-ratio: 2.5; }
+  .scene-game .scene-tally { padding-block: 7px; }
+  .scene-control .marker-icon { display: none; }
+}
+
+.scene-game [data-action="advance"] { scroll-margin-bottom: 80px; }

@@ -142,7 +142,8 @@ function tell(tone,text){
   page.feedback={tone,text};
   Base.save();
   render('feedback');
-  const next=tone==='good'&&page.mission===0 ? root.querySelector('[data-action="house-next"]') : null;
+  const nextAction=page.mission===0?'house-next':page.advance?'advance':null;
+  const next=tone==='good'&&nextAction ? root.querySelector('[data-action="'+nextAction+'"]') : null;
   (next??root.querySelector('[data-focus="feedback"]'))?.scrollIntoView({block:'nearest'});
 }
 function success(index,text){
@@ -160,23 +161,6 @@ function decide(ok,explanation,error){
   page.advance=ok;
   if(ok)Base.state.runs[page.mission].pending=explanation;
   tell(ok?'good':'bad',ok?explanation:error);
-}
-function budgetInput(target){
-  const i=Number(target.dataset.budget), run=Base.state.runs[5];
-  run.amount[i]=Number(target.value);
-  Base.save();
-  const v=evaluateBudget(run.amount);
-  document.getElementById('amount-'+i).textContent=target.value;
-  document.getElementById('budget-left').textContent=v.left+' ед.';
-  document.getElementById('budget-sum').classList.toggle('bad',v.left<0);
-  document.getElementById('budget-safe').textContent=v.safe+'%';
-  document.getElementById('budget-comfort').textContent=v.comfort+'%';
-  const bars=document.querySelectorAll('.activity-note progress');
-  bars[0].value=v.safe;
-  bars[1].value=v.comfort;
-  const done=doneCount(5);
-  document.getElementById('mission-progress-text').textContent=done+' / 4';
-  document.querySelector('.progress-box progress').value=done;
 }
 const missionActions={
   'house-type'(run,value){run.type=value;page.feedback=null;Base.save();render();},
@@ -222,8 +206,18 @@ const missionActions={
     run.step++;
     success(2,'Поручение принято: '+role[0]+'. '+role[2]);
   },
+  'case-pick'(run){
+    if(page.mission!==3||page.advance||!Lesson.incidents[run.step])return;
+    run.picked=true;
+    page.feedback=null;
+    Base.save();
+    render();
+    root.querySelector('.dispatch-slot:not(:disabled)')?.focus();
+  },
   'case-answer'(run,value){
     const row=Lesson.incidents[run.step];
+    if(page.mission!==3||!row||page.advance)return;
+    if(!run.picked){tell('bad','Сначала возьми заявку со стола.');return;}
     const accepted=value===row[3];
     if(!accepted)run.returned=(run.returned??0)+1;
     decide(accepted,row[4],'Заявка вернулась: эта служба не обслуживает указанный объект.');
@@ -234,6 +228,17 @@ const missionActions={
     run.streak=correct?(run.streak??0)+1:0;
     run.bestStreak=Math.max(run.bestStreak??0,run.streak);
     decide(correct,row[2],'Этот контейнер не подходит. Проверь, из чего сделан предмет.');
+  },
+  'budget-adjust'(run,value){
+    const i=Math.floor(value/2), project=Lesson.projects[i];
+    if(page.mission!==5||!project||run.accepted)return;
+    const delta=value%2===1?50:-50;
+    const amount=run.amount[i]+delta;
+    if(amount<0||amount>project[1]+100||(delta>0&&evaluateBudget(run.amount).left<50))return;
+    run.amount[i]=amount;
+    page.feedback=null;
+    Base.save();
+    render();
   },
   'budget-commit'(run){
     const value=evaluateBudget(run.amount);
@@ -256,8 +261,12 @@ const missionActions={
     page.reveal=false;
     page.feedback=null;
     delete run.pending;
+    delete run.picked;
     run.step++;
-    if(doneCount(page.mission)===COUNT[page.mission])finish(page.mission);
+    if(doneCount(page.mission)===COUNT[page.mission]){
+      success(page.mission,'Все задания выполнены.');
+      return;
+    }
     Base.save();
     render();
     const next=root.querySelector('.case-file,.sort-stage,.dialogue-person,.completion,.activity h2');
@@ -347,12 +356,15 @@ document.addEventListener('click',event=>{
 document.addEventListener('input',event=>{
   const target=event.target;
   if(target.id==='glossary-filter')document.getElementById('glossary-results').innerHTML=glossaryResults(target.value);
-  if(page.screen==='mission'&&page.mission===5&&target.matches('input[data-budget]'))budgetInput(target);
 });
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&page.menu&&!modal.open){page.menu=false;render();document.querySelector('.menu-toggle')?.focus();}
 });
 document.addEventListener('dragstart',event=>{
+  if(event.target.closest('[data-case-ticket][draggable="true"]')){
+    event.dataTransfer.setData('application/x-zhkh-ticket','case');
+    event.dataTransfer.effectAllowed='move';
+  }
   if(event.target.closest('.waste-item')){
     event.dataTransfer.setData('text/plain','lesson-waste');
     event.dataTransfer.effectAllowed='move';
@@ -363,11 +375,11 @@ document.addEventListener('dragstart',event=>{
     event.dataTransfer.effectAllowed='link';
   }
 });
-const dropTargets='.bin:not(:disabled), [data-action="network-link"]:not(:disabled)';
+const dropTargets='.bin:not(:disabled), .dispatch-slot:not(:disabled), [data-action="network-link"]:not(:disabled)';
 document.addEventListener('dragover',event=>{
   const target=event.target.closest(dropTargets);
   if(!target)return;
-  const type=target.matches('.bin')?'text/plain':'application/x-zhkh-network';
+  const type=target.matches('.bin')?'text/plain':target.matches('.dispatch-slot')?'application/x-zhkh-ticket':'application/x-zhkh-network';
   if(!event.dataTransfer.types.includes(type))return;
   event.preventDefault();
   target.classList.add('dragover');
@@ -380,6 +392,12 @@ document.addEventListener('drop',event=>{
   target.classList.remove('dragover');
   if(target.matches('.bin')&&event.dataTransfer.getData('text/plain')==='lesson-waste'){
     event.preventDefault();
+    target.click();
+    return;
+  }
+  if(page.screen==='mission'&&page.mission===3&&target.matches('.dispatch-slot')&&event.dataTransfer.getData('application/x-zhkh-ticket')==='case'){
+    event.preventDefault();
+    Base.state.runs[3].picked=true;
     target.click();
     return;
   }

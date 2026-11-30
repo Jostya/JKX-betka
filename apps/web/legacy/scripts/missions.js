@@ -33,7 +33,8 @@ function houseGame(run){
   }).join('');
 
   return '<section class="surface activity play-board stack">'+tabs+
-    '<div class="play-split play-house"><div class="cutaway play-cutaway">'+Art.house()+
+    '<div class="play-split play-house"><div class="cutaway play-cutaway">'+
+    (symbol==='tree'?sceneImage('courtyard','Двор на общем участке дома'):Art.house())+
     '<span class="play-house-highlight'+(recorded?' is-recorded':'')+'" style="--x:'+x+'%;--y:'+y+'%" aria-hidden="true">'+
     icon(recorded?'check':symbol,18)+'</span></div>'+
     '<div class="activity-side"><div class="play-ticket">'+marker(symbol,21)+
@@ -100,41 +101,6 @@ function rolesGame(run){
     '<aside class="play-assigned" aria-label="Доска назначений"><h3>На работе <span>'+run.done.length+' / '+roleOrder.length+'</span></h3>'+
     (assigned?'<ol>'+assigned+'</ol>':'<p>Здесь появятся поручения, которые команда приняла.</p>')+'</aside></section>';
 }
-function incidentGame(run){
-  const caseData=Lesson.incidents[run.step];
-  if(!caseData)return '<div class="surface activity stack"><h2>Смена завершена</h2>'+metrics([[run.step,'Заявок направлено'],[run.returned??0,'Возвращено на уточнение']])+feedback('Жители получили помощь, а службы знают, где нужны работы.')+'</div>';
-  const [title,body,symbol,correct,why]=caseData;
-  const ids=[1,3,5,0,2,4];
-  return '<div class="surface activity split"><div class="stack"><div class="case-file">'+marker(symbol)+'<span class="case-meta">Заявка '+(run.step+1)+' из '+Lesson.incidents.length+'</span><h2>'+e(title)+'</h2><p>'+e(body)+'</p></div>'+stepDots(Lesson.incidents.length,run.step)+'<p class="fine">Принято: '+run.step+' · Возвращено: '+(run.returned??0)+'</p></div>'+
-    '<div class="activity-side"><h2>Кому передать заявку?</h2>'+choices('case-answer',ids.map(i=>Lesson.responders[i]),{ids,correct:ids.indexOf(correct),show:page.reveal||page.advance,disabled:page.advance})+feedback(page.reveal?why:null)+(page.advance?action('advance','Следующая заявка','','arrow'):'')+'</div></div>';
-}
-function sortGame(run){
-  const item=Lesson.waste[run.step];
-  const binArt='<svg viewBox="0 0 40 42" aria-hidden="true"><path d="M8 13h24l-3 22a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3Z" fill="currentColor"/><path d="M6 11h28M15 8V5h10v3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 18l1 13m7-13-1 13" stroke="white" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/></svg>';
-  return '<div class="surface activity stack">'+
-    (item?'<div class="sort-stage waste-item" draggable="'+!page.advance+'" aria-label="'+e(item[0])+'">'+(page.advance?marker('check',30):Art.item(item[3]))+'<h3>'+e(item[0])+'</h3></div><div class="bins" aria-label="Контейнеры">'+
-    Lesson.bins.map(([name,c],i)=>'<button type="button" class="bin" style="--bin:'+c+'" data-action="sort" data-value="'+i+'" aria-label="'+e('Контейнер: '+name)+'"'+(page.advance?' disabled':'')+'>'+binArt+e(name)+((page.reveal||page.advance)&&i===item[1]?icon('check',13):'')+'</button>').join('')+'</div>':'<div class="sort-stage">'+marker('leaf',22)+'<h3>Двор стал чище</h3></div>')+
-    '<div class="sort-score"><div class="network-label">'+icon('leaf',17)+' Чистота двора: '+Math.floor(run.step/Lesson.waste.length*100)+'%</div><div class="network-label">'+icon('bolt',17)+(item?' Серия: '+(run.streak??0):' Лучшая серия: '+(run.bestStreak??0))+'</div></div>'+bar(run.step,Lesson.waste.length,'Экологическое состояние двора')+
-    feedback(!item?'Все предметы разложены.':page.reveal?item[2]:'Перетащи предмет или выбери контейнер.')+(page.advance?action('advance','Следующий предмет','','arrow'):'')+'</div>';
-}
-function budgetGame(run){
-  const estimate=evaluateBudget(run.amount);
-  return '<div class="surface activity split"><div class="stack"><h2>Бюджет: '+BUDGET_LIMIT+' ед.</h2><p>Выдели средства на все четыре направления. Добейся безопасности от '+BUDGET_GOALS.safety+'% и комфорта от '+BUDGET_GOALS.comfort+'%, уложившись в бюджет.</p><div>'+
-    Lesson.projects.map(([label,max,desc,symbol],i)=>'<div class="allocation"><label for="money-'+i+'">'+icon(symbol,15)+' '+e(label)+'</label><output for="money-'+i+'" id="amount-'+i+'">'+run.amount[i]+'</output><input type="range" id="money-'+i+'" data-budget="'+i+'" min="0" max="'+(max+100)+'" step="50" value="'+run.amount[i]+'"'+(run.accepted?' disabled':'')+' aria-describedby="budget-help-'+i+'"><span class="sr-only" id="budget-help-'+i+'">'+e(desc)+'</span></div>').join('')+'</div>'+
-    '<div class="surplus'+(estimate.left<0?' bad':'')+'" id="budget-sum"><span>Остаток</span><strong id="budget-left">'+estimate.left+' ед.</strong></div>'+
-    (run.accepted?'':action('budget-commit','Утвердить бюджет','','check'))+
-    feedback(page.reveal?'Один подходящий план: 300 на ремонт, 150 на двор, 200 на свет и 250 на содержание.':run.accepted?'Бюджет принят.':null)+
-    '</div><div class="activity-side"><div class="activity-note stack"><h3>Прогноз для дома</h3><div>Безопасность: <b id="budget-safe">'+estimate.safe+'%</b></div>'+bar(estimate.safe,100,'Прогноз безопасности')+'<div>Удовлетворённость: <b id="budget-comfort">'+estimate.comfort+'%</b></div>'+bar(estimate.comfort,100,'Прогноз удовлетворённости')+'</div>'+
-    '<div class="receipt"><h3>Учебная квитанция</h3><dl><dt>Вода</dt><dd>105 ед.</dd><dt>Электричество</dt><dd>120 ед.</dd><dt>Содержание дома</dt><dd>180 ед.</dd><dt>Взнос на капремонт</dt><dd>95 ед.</dd><dt><b>Итого</b></dt><dd><b>500 ед.</b></dd></dl><p class="fine">Условный пример для чтения квитанции.</p></div>'+
-    '</div></div>';
-}
-function dialogueGame(run){
-  const talk=Lesson.talks[run.step];
-  if(!talk)return '<div class="surface activity stack"><h2>Двор, в котором умеют договариваться</h2>'+feedback('Ты помог соседям договориться, сохранить общие вещи и выбрать дела для двора.')+'</div>';
-  const [name,prompt,answers,correct,why]=talk;
-  return '<div class="surface activity split"><div class="stack"><div class="dialogue-person'+(page.feedback?' mood-'+page.feedback.tone:'')+'">'+Art.person(name)+'<div class="speech"><h3>'+e(name)+'</h3><p>'+e(prompt)+'</p></div></div>'+stepDots(Lesson.talks.length,run.step)+'</div>'+
-    '<div class="activity-side"><h2>Что ты предложишь?</h2>'+choices('talk-answer',answers,{correct,show:page.reveal||page.advance,disabled:page.advance})+feedback(page.reveal?why:null)+(page.advance?action('advance','Продолжить разговор','','arrow'):'')+'</div></div>';
-}
 function examGame(run){
   const position=run.answers.length, row=Lesson.quiz[position];
   if(row){
@@ -162,7 +128,7 @@ function missionScreen(){
   return back(Base.teacher?'teacher':'theory',Base.teacher?'К теории для класса':'К теории')+
     '<header class="mission-top"><div><div class="eyebrow">'+icon(row[2],16)+' Урок 1 · Тема '+(i+1)+' из '+TOTAL+'</div><h1 data-focus="heading" tabindex="-1">'+e(row[0])+'</h1><p>'+e(row[1])+'</p></div><div class="progress-box"><div><span>Задания</span><strong id="mission-progress-text">'+n+' / '+max+'</strong></div>'+bar(n,max,'Прогресс миссии')+'</div></header>'+
     (Base.teacher?'<div class="teacher-note"><b>Для класса.</b> '+e(Lesson.lessons[i][3])+' <button type="button" class="text-btn" data-action="reveal" aria-pressed="'+page.reveal+'">'+(page.reveal?'Скрыть ответ':'Показать ответ')+'</button></div>':studyStages(1))+
-    [houseGame,networkGame,rolesGame,incidentGame,sortGame,budgetGame,dialogueGame,examGame][i](run)+
+    [houseGame,networkGame,rolesGame,dispatchBoard,recyclingBoard,budgetBoard,neighborBoard,examGame][i](run)+
     (complete?'<div class="completion celebrate"><div class="row">'+marker('award',20)+'<div><h3 data-focus="mission-result" tabindex="-1">'+e(Base.teacher?'Задание класса завершено':'Миссия выполнена')+'</h3><p>'+e(Base.teacher?row[3]:row[3]+' · '+row[4]+' XP · '+row[5]+' монет')+'</p></div></div>'+
       (i===TOTAL-1?action('go',Base.teacher?'К плану урока':'Получить сертификат','','award',Base.teacher?'teacher':'certificate'):action(Base.teacher?'teacher-topic':'mission','Следующая миссия','','arrow',i+1))+
       (!Base.teacher&&score().coins>=15?action('go','Потратить монеты','secondary','coins','shop'):'')+'</div>':'')+

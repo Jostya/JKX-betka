@@ -42,9 +42,9 @@ const paths = {
 const icon = (id, size=20) => '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||paths.star)+'</svg>';
 const artRoot = new URL('../assets/', document.currentScript.src);
 const sceneSources = Object.fromEntries(Object.entries({
-  district: 'sunny-district.svg',
-  cutaway: 'house-cutaway.svg',
-  mascot: 'domych.svg',
+  district: 'district-clay.webp',
+  cutaway: 'house-clay.webp',
+  mascot: 'mascot.jpg',
   neighbors: 'neighbors.jpg',
   recycling: 'recycling.jpg'
 }).map(([name, path]) => [name, new URL(path, artRoot).href]));
