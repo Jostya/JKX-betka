@@ -7,10 +7,10 @@ const START_STATS = [30,35,28,32];
 const BUDGET_LIMIT = 900;
 const BUDGET_GOALS = {safety:75, comfort:60};
 const improvements = [
-  {id:'bench', title:'Скамейка у площадки', cost:15, icon:'bench', detail:'Место, где можно отдохнуть во дворе.', gains:[7,0,0,0], spot:[50.4,61.8]},
-  {id:'lights', title:'Фонари вдоль дорожки', cost:30, icon:'sun', detail:'Освещают путь от площадки к дому.', gains:[0,8,0,4], spot:[33.7,83]},
-  {id:'garden', title:'Клумбы во дворе', cost:35, icon:'tree', detail:'Цветы и зелень вокруг детской площадки.', gains:[6,0,0,0], spot:[36.5,60.3]},
-  {id:'sorting', title:'Контейнеры для сортировки', cost:45, icon:'leaf', detail:'Отдельные ёмкости для бумаги, пластика и стекла.', gains:[0,0,10,5], spot:[92.5,89.2]}
+  {id:'bench', title:'Скамейка у площадки', cost:15, icon:'bench', detail:'Место, где можно отдохнуть во дворе.', gains:[7,0,0,0], spot:[62,67.6]},
+  {id:'lights', title:'Фонари вдоль дорожки', cost:30, icon:'sun', detail:'Освещают путь от площадки к дому.', gains:[0,8,0,4], spot:[34,73.1]},
+  {id:'garden', title:'Клумбы во дворе', cost:35, icon:'tree', detail:'Цветы и зелень вокруг детской площадки.', gains:[6,0,0,0], spot:[54,68]},
+  {id:'sorting', title:'Контейнеры для сортировки', cost:45, icon:'leaf', detail:'Отдельные ёмкости для бумаги, пластика и стекла.', gains:[0,0,10,5], spot:[94,91]}
 ];
 const COUNT = [7,5,8,6,8,4,6,12];
 const newRuns = () => [
@@ -104,7 +104,7 @@ function finish(index){
     if(index===7)data.date=Date.now();
   }
   Base.save();
-  if(first&&!Base.teacher)toast('Награда «'+Lesson.rewards[index][3]+'» · +'+Lesson.rewards[index][4]+' XP');
+  if(first&&!Base.teacher)toast('Награда «'+Lesson.rewards[index][3]+'» · +'+Lesson.rewards[index][4]+' XP · +'+Lesson.rewards[index][5]+' монет');
 }
 function evaluateBudget(values){
   const [repair,yard,lights,care]=values;
@@ -136,8 +136,8 @@ const gloss = [
 function e(value){
   return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 }
-const navItems = [['home','map','Мой район'],['lessons','book','Уроки'],['shop','coins','Улучшения района'],['gloss','glossary','Словарь'],['awards','award','Достижения'],['profile','profile','Мой профиль']];
-const page = {screen:'home', mission:0, slide:0, reveal:false, feedback:null, advance:false, menu:false, project:false};
+const navItems = [['home','map','Район'],['lessons','bolt','Миссии'],['library','book','Теория'],['shop','coins','Улучшения двора'],['awards','award','Награды'],['gloss','glossary','Словарь'],['profile','profile','Мой профиль']];
+const page = {screen:'home', mission:0, slide:0, reveal:false, feedback:null, advance:false, menu:false, project:false, fromLibrary:false, authored:null};
 const action = (id,label,variant='',symbol='',arg=null,disabled=false) =>
   '<button type="button" class="btn '+variant+'" data-action="'+id+'"'+(arg===null?'':' data-value="'+arg+'"')+(disabled?' disabled':'')+'>'+e(label)+(symbol?icon(symbol,17):'')+'</button>';
 const tag = (name, symbol) => '<span class="chip">'+(symbol?icon(symbol,15):'')+e(name)+'</span>';

@@ -11,6 +11,9 @@ const mime = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.jpg', 'image/jpeg'],
   ['.webp', 'image/webp'],
+  ['.svg', 'image/svg+xml'],
+  ['.pdf', 'application/pdf'],
+  ['.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
   ['.woff2', 'font/woff2'],
 ]);
 

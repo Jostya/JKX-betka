@@ -40,13 +40,14 @@ const paths = {
   pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/>'
 };
 const icon = (id, size=20) => '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||paths.star)+'</svg>';
-const sceneSources = {
-  district: 'assets/district.jpg',
-  cutaway: 'assets/cutaway.jpg',
-  mascot: 'assets/mascot.jpg',
-  neighbors: 'assets/neighbors.jpg',
-  recycling: 'assets/recycling.jpg'
-};
+const artRoot = new URL('../assets/', document.currentScript.src);
+const sceneSources = Object.fromEntries(Object.entries({
+  district: 'sunny-district.svg',
+  cutaway: 'house-cutaway.svg',
+  mascot: 'domych.svg',
+  neighbors: 'neighbors.jpg',
+  recycling: 'recycling.jpg'
+}).map(([name, path]) => [name, new URL(path, artRoot).href]));
 
 const Art = (() => {
   const line = (d, color, width=2, extra='') => '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
@@ -56,7 +57,7 @@ const Art = (() => {
     return '<img class="'+className+'" src="'+sceneSources[name]+'" alt="'+e(label)+'" width="'+width+'" height="'+height+'" decoding="async" draggable="false">';
   }
   function district() {
-    return photo('district','Фотографическая модель жилого района с домами и городскими службами','district-photo',1536,1024);
+    return photo('district','Схема жилого района с домами и городскими службами','district-photo',1536,1024);
   }
   function house() {
     return photo('cutaway','Разрез дома с крышей, квартирой, лифтом, лестницей, входом, подвалом и двором','cutaway-photo',1536,1024);

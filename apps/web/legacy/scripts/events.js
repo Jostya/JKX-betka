@@ -5,16 +5,29 @@ const modal=document.getElementById('modal');
 const toastNode=document.getElementById('toast');
 let toastTimer=0;
 let modalTrigger=null;
-const screens={home,map:mapScreen,lessons:lessonsScreen,theory:theoryScreen,mission:missionScreen,shop:shopScreen,gloss:glossaryScreen,awards:awardsScreen,profile:profileScreen,stats:statsScreen,certificate:certificateScreen,teacher:teacherScreen};
+const screens={home:districtHome,map:mapScreen,lessons:lessonsScreen,library:libraryScreen,theory:theoryScreen,mission:missionScreen,shop:shopScreen,gloss:glossaryScreen,awards:awardsScreen,profile:profileScreen,stats:statsScreen,certificate:certificateScreen,teacher:teacherScreen,authored:()=>window.DistrictStudio?.screen() ?? pageHead('Урок', 'Открываем материал…')};
+let renderedView='';
+let pointerNavigation=false;
+let restoringRoute=false;
+let lastHash=location.hash;
 function render(focus=null,scroll=false,placeholder=null){
   const active = placeholder ?? document.activeElement;
   const oldAction=active?.dataset.action;
   const oldValue=active?.dataset.value;
   const begin=oldAction?Array.from(root.querySelectorAll('[data-action]')).filter(node=>node.dataset.action===oldAction&&node.dataset.value===oldValue).indexOf(active):-1;
+  const view=routeHash();
+  const sectionEnter=pointerNavigation && renderedView && view!==renderedView;
+  pointerNavigation=false;
+  if(scroll&&!restoringRoute&&view!==location.hash){
+    history.pushState(null,'',view);
+    lastHash=location.hash;
+  }
+  renderedView=view;
   document.body.classList.toggle('teacher-project',page.project);
   root.innerHTML=sidebar()+
     (page.menu?'<button type="button" class="menu-shade" data-action="menu" aria-label="Закрыть меню" tabindex="-1"></button>':'')+
-    '<div class="app-body">'+topbar()+'<main class="content" id="content" tabindex="-1">'+screens[page.screen]()+'</main></div>';
+    '<div class="app-body">'+topbar()+'<main class="content" id="content" tabindex="-1"'+
+    (sectionEnter?' data-section-enter':'')+'>'+screens[page.screen]()+'</main></div>'+mobileTabs();
   if(scroll)window.scrollTo(0,0);
   const target=focus?root.querySelector('[data-focus="'+focus+'"]'):null;
   const controls=oldAction?Array.from(root.querySelectorAll('[data-action]')).filter(node=>node.dataset.action===oldAction&&node.dataset.value===oldValue):[];
@@ -37,31 +50,44 @@ function go(screen){
   if(!Object.hasOwn(screens,screen))return;
   if(screen==='teacher'&&!Base.teacher)return;
   if(screen==='shop'&&Base.teacher)return;
+  if(screen==='authored'&&!window.DistrictStudio)return;
   if(screen==='theory'&&(Base.teacher||page.screen!=='mission'))return;
   page.menu=false;
   page.screen=screen;
   clearTurn();
   render('heading',true);
 }
-function openMission(index){
-  if(!Number.isInteger(index)||index<0||index>=TOTAL||!isOpen(index))return;
+function validMission(index){
+  return Number.isInteger(index)&&index>=0&&index<TOTAL;
+}
+function openTheory(index, fromLibrary=true){
+  if(!validMission(index)||Base.teacher)return;
   page.mission=index;
+  page.fromLibrary=fromLibrary;
+  clearTurn();
+  page.menu=false;
+  page.screen='theory';
+  render('heading',true);
+}
+function openMission(index){
+  if(!validMission(index)||!isOpen(index))return;
+  page.mission=index;
+  page.fromLibrary=false;
   const data=Base.state;
   data.current=index;
   data.began=true;
   Base.save();
-  if(!Base.teacher){
-    clearTurn();
-    page.menu=false;
-    page.screen='theory';
-    render('heading',true);
+  if(Base.teacher||data.studied.includes(index)){
+    enterPractice();
     return;
   }
-  enterPractice();
+  openTheory(index,false);
 }
 function enterPractice(){
-  if(!Base.teacher&&page.screen!=='theory')return;
   const data=Base.state, index=page.mission;
+  if(!validMission(index)||!isOpen(index))return;
+  data.current=index;
+  data.began=true;
   clearTurn();
   page.menu=false;
   page.screen='mission';
@@ -116,11 +142,18 @@ function tell(tone,text){
   page.feedback={tone,text};
   Base.save();
   render('feedback');
-  document.querySelector('[data-focus="feedback"]')?.scrollIntoView({block:'nearest'});
+  const next=tone==='good'&&page.mission===0 ? root.querySelector('[data-action="house-next"]') : null;
+  (next??root.querySelector('[data-focus="feedback"]'))?.scrollIntoView({block:'nearest'});
 }
 function success(index,text){
-  if(doneCount(index)===COUNT[index])finish(index);
-  tell('good',text);
+  if(doneCount(index)!==COUNT[index]){
+    tell('good',text);
+    return;
+  }
+  finish(index);
+  page.feedback={tone:'good',text};
+  render('mission-result');
+  document.querySelector('[data-focus="mission-result"]')?.closest('.completion')?.scrollIntoView({block:'nearest'});
 }
 function decide(ok,explanation,error){
   if(page.advance)return;
@@ -147,28 +180,47 @@ function budgetInput(target){
 }
 const missionActions={
   'house-type'(run,value){run.type=value;page.feedback=null;Base.save();render();},
-  'house-select'(run,value){run.select=value;page.feedback=null;Base.save();render();},
-  'house-answer'(run,value){
-    const [name,kind,desc]=Lesson.house[run.select];
-    if(value!==kind){tell('bad','Подумай, кто пользуется этой частью дома. Попробуй ещё раз.');return;}
-    if(!run.done.includes(run.select))run.done.push(run.select);
-    success(0,name+' — '+(kind?'общее имущество.':'личное имущество.')+' '+desc);
+  'house-select'(run,value){
+    if(!Lesson.house[value])return;
+    run.select=value;
+    page.feedback=null;
+    Base.save();
+    render('house-object');
   },
-  'network-source'(run,value){run.select=value;page.feedback=null;Base.save();render();},
+  'house-next'(run){
+    const next=Lesson.house.findIndex((_,i)=>!run.done.includes(i));
+    if(next!==-1)missionActions['house-select'](run,next);
+  },
+  'house-answer'(run,value){
+    const [name,kind,description]=Lesson.house[run.select];
+    if(run.done.includes(run.select))return;
+    if(value!==kind){tell('bad',description+' Выбери другую папку.');return;}
+    run.done.push(run.select);
+    success(0,name+' — '+(kind?'общее имущество.':'имущество собственника квартиры.')+' '+description);
+  },
+  'network-source'(run,value){
+    if(!Lesson.services[value]||run.done.includes(value))return;
+    run.select=run.select===value?null:value;
+    page.feedback=null;
+    Base.save();
+    render(run.select===null?null:'network-target');
+  },
   'network-link'(run,value){
-    if(run.select===null){tell('bad','Сначала выбери городскую службу слева.');return;}
-    if(run.select!==value){tell('bad','Эти точки пока не соединены. Проверь назначение выбранной сети.');return;}
-    if(!run.done.includes(value))run.done.push(value);
+    if(!Lesson.services[value]||run.done.includes(value))return;
+    if(run.select===null){tell('bad','Сначала выбери городскую службу.');return;}
+    if(run.select!==value){tell('bad','Соединение не подошло. '+Lesson.services[run.select][3]);return;}
+    run.done.push(value);
     run.select=null;
     success(1,Lesson.services[value][3]);
   },
-  'role-select'(run,value){run.select=value;page.feedback=null;Base.save();render();},
-  'role-match'(run){
-    const answer=roleOrder[run.step];
-    if(run.select!==answer){tell('bad','Эту задачу выполняет другой участник. Попробуй другое назначение.');return;}
-    run.done.push(answer);
+  'role-match'(run,value){
+    const role=Lesson.roles[value], answer=roleOrder[run.step];
+    if(!role||answer===undefined||run.done.includes(value))return;
+    if(value!==answer){tell('bad',role[2]+' Попробуй поручить эту работу другому участнику.');return;}
+    run.done.push(value);
+    run.select=value;
     run.step++;
-    success(2,'Назначено: '+Lesson.roles[answer][0]+'. '+Lesson.roles[answer][2]);
+    success(2,'Поручение принято: '+role[0]+'. '+role[2]);
   },
   'case-answer'(run,value){
     const row=Lesson.incidents[run.step];
@@ -225,6 +277,7 @@ const missionActions={
 };
 const commonActions={
   'go':go, 'mission':openMission, 'practice':enterPractice, 'place':showPlace, 'close':closeModal,
+  'theory-open'(index){openTheory(index,true);},
   'buy'(value){
     if(page.screen!=='shop'||Base.teacher)return;
     const item=improvements.find(candidate=>candidate.id===value);
@@ -234,6 +287,13 @@ const commonActions={
     Base.save();
     render('upgrade-'+value);
     toast('Улучшение появилось на карте района.');
+  },
+  'view-upgrade'(value){
+    if(!Base.pupil.purchases.includes(value))return;
+    go('map');
+    const upgrade=root.querySelector('[data-focus="map-upgrade-'+value+'"]');
+    upgrade?.focus({preventScroll:true});
+    upgrade?.scrollIntoView({block:'center'});
   },
   'modal-mission'(value){closeModal();openMission(value);},
   'menu'(){
@@ -276,7 +336,12 @@ document.addEventListener('click',event=>{
   const id=button.dataset.action;
   const raw=button.dataset.value;
   const value=raw!==undefined&&/^-?\d+$/.test(raw)?Number(raw):raw;
-  if(Object.hasOwn(commonActions,id)){commonActions[id](value,button);return;}
+  if(Object.hasOwn(commonActions,id)){
+    pointerNavigation=event.detail>0;
+    commonActions[id](value,button);
+    pointerNavigation=false;
+    return;
+  }
   if(page.screen==='mission'&&Object.hasOwn(missionActions,id))missionActions[id](Base.state.runs[page.mission],value);
 });
 document.addEventListener('input',event=>{
@@ -326,4 +391,59 @@ document.addEventListener('drop',event=>{
   run.select=Number(source);
   missionActions['network-link'](run,Number(target.dataset.value));
 });
-render();
+
+function readRoute(){
+  const hash=location.hash;
+  if(hash==='#lesson-materials'){
+    if(page.screen!=='library'){
+      Base.setMode(false);
+      page.screen='library';
+      render('heading',true);
+      document.getElementById('lesson-materials')?.scrollIntoView();
+    }
+    return;
+  }
+  const [route, step] = hash.startsWith('#/') ? hash.slice(2).split('/') : [];
+  const aliases={games:'lessons',progress:'awards',record:'awards',brief:'theory'};
+  const target=aliases[route] ?? Object.keys(districtRoutes).find(key=>districtRoutes[key]===route) ?? 'home';
+  closeModal();
+  clearTurn();
+  page.menu=false;
+  if(page.project&&target!=='teacher')void setProjection(false);
+  Base.setMode(target==='teacher');
+  page.screen=target==='authored'?'library':target;
+  if(target==='theory'||target==='mission'){
+    const index=Number(step)-1;
+    if(validMission(index)){
+      page.mission=index;
+      page.fromLibrary=target==='theory'&&route!=='brief';
+      if(target==='mission'){
+        page.screen=isOpen(index)?'mission':'lessons';
+        const pending=Base.state.runs[index].pending;
+        if(page.screen==='mission'&&typeof pending==='string'){
+          page.advance=true;
+          page.feedback={tone:'good',text:pending};
+        }
+      }
+    }else page.screen=target==='theory'?'library':'lessons';
+  }
+  render('heading',true);
+}
+
+function routeChange(){
+  if(location.hash===lastHash)return;
+  lastHash=location.hash;
+  restoringRoute=true;
+  readRoute();
+  restoringRoute=false;
+}
+window.addEventListener('hashchange',routeChange);
+window.addEventListener('popstate',routeChange);
+document.querySelector('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  document.getElementById('content')?.focus();
+});
+restoringRoute=true;
+if(location.hash)readRoute();
+else render();
+restoringRoute=false;

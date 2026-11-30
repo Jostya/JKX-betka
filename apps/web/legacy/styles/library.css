@@ -1,0 +1,97 @@
+.library-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  align-items: start;
+  gap: clamp(12px, 2vw, 24px);
+}
+.library-topics, .library-materials {
+  padding: clamp(16px, 2vw, 24px);
+  min-width: 0;
+}
+.library-topics h2, .library-materials h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.1rem, 2.1vw, 1.45rem);
+}
+.library-topic-list, .library-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.library-topic-list li + li, .library-file-list li + li {
+  border-block-start: 1px solid var(--line);
+}
+.library-topic, .library-file {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.library-topic {
+  grid-template-columns: 36px minmax(0, 1fr) 16px;
+  border-radius: 8px;
+}
+.library-topic > svg { align-self: center; color: var(--teal); }
+.library-file {
+  grid-template-columns: 36px minmax(0, 1fr);
+  border-radius: 8px;
+}
+.library-topic:hover, .library-file:hover { background: var(--mint); }
+.library-topic:focus-visible, .library-file:focus-visible, .library-materials-jump:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.library-topic-icon, .library-file-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--mint);
+  color: var(--teal);
+}
+.library-topic-copy, .library-file-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.library-topic-title, .library-file-copy strong { font-weight: 680; line-height: 1.35; }
+.library-topic-description, .library-file-copy > span {
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.library-file-copy .library-file-format {
+  margin-top: 3px;
+  color: var(--teal);
+  font-size: .84rem;
+  font-weight: 650;
+}
+.library-materials { scroll-margin-top: 90px; }
+.library-materials-jump { display: none; }
+@media (max-width: 800px) {
+  .library-layout { grid-template-columns: minmax(0, 1fr); }
+  .library-materials-jump {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 0 4px;
+    color: var(--teal);
+    font-weight: 650;
+  }
+}
+@media (max-width: 380px) {
+  .library-topics, .library-materials { padding: 12px; }
+  .library-topic, .library-file { gap: 8px; padding-inline: 4px; }
+}

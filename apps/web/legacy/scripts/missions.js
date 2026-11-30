@@ -1,38 +1,104 @@
 "use strict";
 
 const plainButton = (id,label,arg,pressed,symbol='') => '<button type="button" class="tab-btn" data-action="'+id+'" data-value="'+arg+'" aria-pressed="'+pressed+'">'+(symbol?icon(symbol,15):'')+e(label)+'</button>';
+const houseFolders=[
+  {label:'Личное',symbol:'key'},
+  {label:'Общее',symbol:'users'}
+];
+
 function houseGame(run){
-  const [name,kind,desc]=Lesson.house[run.select];
-  const already=run.done.includes(run.select);
-  const pins=Lesson.house.map(([label,,,x,y,symbol],i)=>{
-    return '<button type="button" class="city-pin'+(run.done.includes(i)?' is-done':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-action="house-select" data-value="'+i+'" aria-pressed="'+(i===run.select)+'" aria-label="'+e(label)+'" title="'+e(label)+'">'+icon(run.done.includes(i)?'check':symbol,15)+'</button>';
+  const tabs='<div class="tabs play-tabs" role="group" aria-label="Тип дома">'+
+    plainButton('house-type','Многоквартирный дом','multi',run.type==='multi','building')+
+    plainButton('house-type','Частный дом','private',run.type==='private','home')+'</div>';
+  if(run.type==='private'){
+    return '<section class="surface activity play-board stack">'+tabs+
+      '<div class="play-split"><div class="private-scene">'+Art.privateHouse()+'</div>'+
+      '<div class="activity-side"><h2>Частный дом</h2><p>Рассмотри крышу, окна, вход и участок. За содержание своего дома отвечает собственник.</p>'+
+      action('house-type','К многоквартирному дому','','arrow','multi')+'</div></div></section>';
+  }
+
+  const [name,kind,description,x,y,symbol]=Lesson.house[run.select];
+  const recorded=run.done.includes(run.select);
+  const next=Lesson.house.findIndex((_,i)=>!run.done.includes(i));
+  const objects=Lesson.house.map(([label,,,,,glyph],i)=>
+    plainButton('house-select',label,i,run.select===i,run.done.includes(i)?'check':glyph)).join('');
+  const folders=houseFolders.map(({label,symbol},i)=>{
+    const records=run.done.filter(id=>Lesson.house[id][1]===i);
+    const isAnswer=i===kind&&(recorded||page.reveal);
+    return '<div class="play-folder'+(isAnswer?' is-answer':'')+'">'+
+      '<button type="button" class="play-control" data-action="house-answer" data-value="'+i+'"'+(recorded?' disabled':'')+'>'+
+      icon(symbol,22)+'<span>'+e(label)+'</span>'+
+      (isAnswer?icon('check',17)+'<span class="sr-only">Подходящая папка</span>':'')+'</button>'+
+      (records.length?'<ul>'+records.map(id=>'<li>'+e(Lesson.house[id][0])+'</li>').join('')+'</ul>':'')+'</div>';
   }).join('');
-  return '<div class="surface activity stack"><div class="tabs" aria-label="Тип дома">'+plainButton('house-type','Многоквартирный дом','multi',run.type==='multi','building')+plainButton('house-type','Частный дом','private',run.type==='private','home')+'</div>'+
-    (run.type==='private'?'<div class="split"><div class="private-scene">'+Art.privateHouse()+'</div><div class="activity-side"><h2>Свой дом</h2><p>Рассмотри крышу, окна, вход и участок, а затем вернись к заданию.</p>'+action('house-type','К многоквартирному дому','','arrow','multi')+'</div></div>':
-    '<div class="split"><div class="stack"><div class="cutaway">'+Art.house()+pins+'</div><div class="house-index" aria-label="Части дома">'+Lesson.house.map(([label],i)=>plainButton('house-select',label,i,run.select===i,run.done.includes(i)?'check':'')).join('')+'</div></div>'+
-    '<div class="activity-side"><h2>'+e(name)+'</h2><p class="fine">Кому принадлежит эта часть дома?</p>'+
-    choices('house-answer',['Собственнику квартиры','Всем собственникам'],{icons:['key','users'],chosen:already?kind:null,correct:kind,show:already||page.reveal,disabled:already})+
-    feedback(page.reveal?'Ответ для класса: '+(kind?'общее имущество. ':'личное имущество. ')+desc:already?desc:null)+'</div></div>')+'</div>';
+
+  return '<section class="surface activity play-board stack">'+tabs+
+    '<div class="play-split play-house"><div class="cutaway play-cutaway">'+Art.house()+
+    '<span class="play-house-highlight'+(recorded?' is-recorded':'')+'" style="--x:'+x+'%;--y:'+y+'%" aria-hidden="true">'+
+    icon(recorded?'check':symbol,18)+'</span></div>'+
+    '<div class="activity-side"><div class="play-ticket">'+marker(symbol,21)+
+    '<div><h2 data-focus="house-object" tabindex="-1">'+e(name)+'</h2>'+
+    '<p>'+e(recorded?'Внесено в ведомость.':'В чью папку внести этот объект?')+'</p></div></div>'+
+    feedback(page.reveal?houseFolders[kind].label+'. '+description:recorded?description:null)+
+    '<div class="play-folders" role="group" aria-label="Папки ведомости">'+folders+'</div>'+
+    (recorded&&next!==-1?action('house-next','Следующий объект','','arrow'):'')+'</div>'+
+    '<div class="play-object-list" role="group" aria-label="Части дома">'+objects+'</div></div></section>';
 }
+
+const networkSources=['Водоканал','Электросеть','Газовая служба','Котельная','Станция очистки'];
 function networkGame(run){
   const order=[3,0,4,1,2];
-  const sources=['Водоканал','Электросеть','Газовая служба','Котельная','Станция очистки'];
-  const completed=run.done.length===5;
-  return '<div class="surface activity stack"><div class="network-label">'+icon('bolt',18)+' Выбери службу и сеть двумя нажатиями или перетащи службу на нужную сеть.</div>'+
-    Art.network(run.done,run.select)+'<div class="split"><div class="net-list"><h3>Городские службы</h3>'+
-    sources.map((name,i)=>'<button type="button" class="role-btn network-port" style="--wire:'+Lesson.services[i][1]+'" data-action="network-source" data-value="'+i+'" aria-pressed="'+(run.select===i)+'"'+(run.done.includes(i)?' disabled':' draggable="true"')+'><span>'+icon(Lesson.services[i][2],16)+e(name)+'</span>'+(run.done.includes(i)?icon('check',16):'')+'</button>').join('')+
-    '</div><div class="net-list"><h3>Сети дома</h3>'+order.map(i=>'<button type="button" class="role-btn network-port" style="--wire:'+(run.done.includes(i)?Lesson.services[i][1]:'#afc0b6')+'" data-action="network-link" data-value="'+i+'"'+(run.done.includes(i)?' disabled':'')+'><span>'+e(Lesson.services[i][0])+'</span>'+(run.done.includes(i)?icon('check',16):'')+'</button>').join('')+'</div></div>'+
-    feedback(page.reveal?sources.map((name,i)=>name+' — '+Lesson.services[i][0].toLowerCase()).join(' · '):completed?'Все сети подключены. В доме есть свет, вода и отопление.':null)+'</div>';
+  const complete=run.done.length===networkSources.length;
+  const selected=Number.isInteger(run.select)&&!run.done.includes(run.select)?run.select:null;
+  return '<section class="surface activity play-board stack"><div class="play-split play-network">'+
+    '<div class="stack"><div class="play-network-scene">'+Art.network(run.done,selected)+'</div>'+
+    '<ul class="play-network-status" aria-label="Состояние сетей">'+Lesson.services.map(([name,,symbol],i)=>{
+      const online=run.done.includes(i);
+      return '<li class="'+(online?'is-online':'')+'">'+icon(online?'check':symbol,16)+e(name)+
+        '<span class="sr-only"> '+(online?'Подключено':'Ожидает подключения')+'</span></li>';
+    }).join('')+'</ul></div>'+
+    '<div class="activity-side"><div class="play-ticket">'+marker('bolt',21)+'<div><h2>Пульт подключения</h2>'+
+    '<p>'+e(complete?'Все пять сетей работают.':selected===null?'Выбери службу, затем сеть дома.':networkSources[selected]+' → выбери сеть дома.')+'</p></div></div>'+
+    feedback(page.reveal?networkSources.map((name,i)=>name+' → '+Lesson.services[i][0].toLowerCase()).join(' · '):
+      complete?'На схеме горят окна, идёт вода и работает отопление.':null)+
+    '<div class="play-ports"><div class="net-list" role="group" aria-label="Городские службы"><h3>Служба</h3>'+
+    networkSources.map((name,i)=>{
+      const online=run.done.includes(i);
+      return '<button type="button" class="play-control network-port" style="--wire:'+Lesson.services[i][1]+
+        '" data-action="network-source" data-value="'+i+'" aria-pressed="'+(selected===i)+'"'+
+        (online?' disabled':' draggable="true"')+'>'+icon(Lesson.services[i][2],17)+'<span>'+e(name)+'</span>'+
+        (online?icon('check',15)+'<span class="sr-only">Подключено</span>':'')+'</button>';
+    }).join('')+'</div><div class="net-list" role="group" aria-label="Сети дома"><h3 data-focus="network-target" tabindex="-1">Сеть дома</h3>'+
+    order.map(i=>{
+      const online=run.done.includes(i);
+      return '<button type="button" class="play-control network-port" style="--wire:'+(online?Lesson.services[i][1]:'#aabdb4')+
+        '" data-action="network-link" data-value="'+i+'"'+(online?' disabled':'')+'><span>'+e(Lesson.services[i][0])+'</span>'+
+        (online?icon('check',15)+'<span class="sr-only">Подключено</span>':'')+'</button>';
+    }).join('')+'</div></div></div></div></section>';
 }
+
 const roleOrder=[3,0,6,4,1,7,2,5];
+const roleJobs=['Выбрать способ управления домом','Организовать текущий ремонт','Управлять домом через ТСЖ',
+  'Обеспечить дом ресурсами','Вывезти отходы по графику','Заказать капитальный ремонт',
+  'Передать предложения жителей в УК','Проверить соблюдение требований'];
 function rolesGame(run){
-  const role=Lesson.roles[run.select], match=roleOrder[run.step];
-  return '<div class="surface activity split"><div class="stack"><h2>Команда района</h2><div class="roles-list">'+Lesson.roles.map(([name,symbol],i)=>'<button type="button" class="role-btn'+(run.done.includes(i)?' done':'')+'" data-action="role-select" data-value="'+i+'" aria-pressed="'+(run.select===i)+'">'+icon(run.done.includes(i)?'check':symbol,17)+e(name)+'</button>').join('')+'</div></div>'+
-    '<div class="activity-side"><h2>Распредели обязанности</h2>'+stepDots(Lesson.roles.length,run.step)+
-    (match===undefined?feedback('Все обязанности распределены.'):
-    '<div class="case-file"><span class="case-meta">Обязанность '+(run.step+1)+' из '+Lesson.roles.length+'</span><p>'+e(Lesson.roles[match][3])+'</p></div>'+
-    action('role-match','Назначить: '+role[0],'','check')+
-    feedback(page.reveal?'Ответ для класса: '+Lesson.roles[match][0]+'.':null))+'</div></div>';
+  const match=roleOrder[run.step];
+  const complete=match===undefined;
+  const assigned=run.done.map(id=>'<li>'+icon('check',16)+'<div><strong>'+e(roleJobs[id])+'</strong>'+
+    '<span>'+e(Lesson.roles[id][0])+'</span></div></li>').join('');
+  return '<section class="surface activity play-board play-split play-roles"><div class="stack">'+
+    (complete?'<div class="play-ticket">'+marker('check',21)+'<h2>Все поручения на своих местах</h2></div>':
+      '<div class="play-ticket play-duty">'+marker('book',21)+'<div><span>Поручение '+(run.step+1)+' из '+roleOrder.length+'</span>'+
+      '<h2>'+e(roleJobs[match])+'</h2><p>'+e(Lesson.roles[match][3])+'</p></div></div>')+feedback(!complete&&page.reveal?'Поручение получает '+Lesson.roles[match][0]+'.':null)+
+    (complete?'':'<div class="play-role-list" role="group" aria-label="Кому поручить работу">'+
+      Lesson.roles.map(([name,symbol],i)=>{
+        const done=run.done.includes(i);
+        return '<button type="button" class="play-control" data-action="role-match" data-value="'+i+'"'+(done?' disabled':'')+'>'+
+          icon(done?'check':symbol,19)+'<span>'+e(name)+'</span>'+
+          (done?'<span class="sr-only">Уже есть поручение</span>':'')+'</button>';
+      }).join('')+'</div>')+'</div>'+
+    '<aside class="play-assigned" aria-label="Доска назначений"><h3>На работе <span>'+run.done.length+' / '+roleOrder.length+'</span></h3>'+
+    (assigned?'<ol>'+assigned+'</ol>':'<p>Здесь появятся поручения, которые команда приняла.</p>')+'</aside></section>';
 }
 function incidentGame(run){
   const caseData=Lesson.incidents[run.step];
@@ -97,8 +163,9 @@ function missionScreen(){
     '<header class="mission-top"><div><div class="eyebrow">'+icon(row[2],16)+' Урок 1 · Тема '+(i+1)+' из '+TOTAL+'</div><h1 data-focus="heading" tabindex="-1">'+e(row[0])+'</h1><p>'+e(row[1])+'</p></div><div class="progress-box"><div><span>Задания</span><strong id="mission-progress-text">'+n+' / '+max+'</strong></div>'+bar(n,max,'Прогресс миссии')+'</div></header>'+
     (Base.teacher?'<div class="teacher-note"><b>Для класса.</b> '+e(Lesson.lessons[i][3])+' <button type="button" class="text-btn" data-action="reveal" aria-pressed="'+page.reveal+'">'+(page.reveal?'Скрыть ответ':'Показать ответ')+'</button></div>':studyStages(1))+
     [houseGame,networkGame,rolesGame,incidentGame,sortGame,budgetGame,dialogueGame,examGame][i](run)+
-    (complete?'<div class="completion celebrate"><div class="row">'+marker('award',20)+'<div><h3>'+e(Base.teacher?'Задание класса завершено':'Миссия выполнена')+'</h3><p>'+e(Base.teacher?row[3]:row[3]+' · '+row[4]+' XP · '+row[5]+' монет')+'</p></div></div>'+
-      (i===TOTAL-1?action('go',Base.teacher?'К плану урока':'Получить сертификат','','award',Base.teacher?'teacher':'certificate'):action(Base.teacher?'teacher-topic':'mission','Следующая тема','','arrow',i+1))+'</div>':'')+
-    '<div class="mission-nav">'+(Base.teacher?action('go','План урока','secondary','book','teacher'):action('go','На карту','secondary','map','home'))+
+    (complete?'<div class="completion celebrate"><div class="row">'+marker('award',20)+'<div><h3 data-focus="mission-result" tabindex="-1">'+e(Base.teacher?'Задание класса завершено':'Миссия выполнена')+'</h3><p>'+e(Base.teacher?row[3]:row[3]+' · '+row[4]+' XP · '+row[5]+' монет')+'</p></div></div>'+
+      (i===TOTAL-1?action('go',Base.teacher?'К плану урока':'Получить сертификат','','award',Base.teacher?'teacher':'certificate'):action(Base.teacher?'teacher-topic':'mission','Следующая миссия','','arrow',i+1))+
+      (!Base.teacher&&score().coins>=15?action('go','Потратить монеты','secondary','coins','shop'):'')+'</div>':'')+
+    '<div class="mission-nav">'+(Base.teacher?action('go','План урока','secondary','book','teacher'):action('go','В район','secondary','map','home'))+
       action('retry',complete?'Пройти заново':'Начать миссию заново','secondary','redo',i,n===0&&!page.advance)+'</div>';
 }

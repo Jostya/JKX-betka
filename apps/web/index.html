@@ -3,17 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7fb">
-  <meta name="description" content="Школа ЖКХ. Уроки и миссии о том, как устроен дом и кто заботится о районе.">
-  <title>Школа ЖКХ</title>
-  <link rel="stylesheet" href="src/styles/base.css">
-  <link rel="stylesheet" href="src/styles/student.css">
-  <link rel="stylesheet" href="src/styles/teacher.css">
-  <script type="module" src="src/app/main.js"></script>
+  <meta name="theme-color" content="#f6f8f5">
+  <meta name="description" content="Исследуй район Солнечный вместе с Домычем. Разберись, как устроен дом, пройди миссии и улучши двор.">
+  <title>Школа ЖКХ · Район Солнечный</title>
+  <link rel="stylesheet" href="legacy/styles/style.css">
+  <link rel="stylesheet" href="legacy/styles/study.css">
+  <link rel="stylesheet" href="legacy/styles/layout.css">
+  <link rel="stylesheet" href="legacy/styles/illustrations.css">
+  <link rel="stylesheet" href="legacy/styles/district.css">
+  <link rel="stylesheet" href="legacy/styles/library.css">
+  <link rel="stylesheet" href="legacy/styles/play.css">
+  <link rel="stylesheet" href="legacy/styles/studio.css">
+  <script src="legacy/scripts/content.js" defer></script>
+  <script src="legacy/scripts/art.js" defer></script>
+  <script src="legacy/scripts/game.js" defer></script>
+  <script src="legacy/scripts/study.js" defer></script>
+  <script src="legacy/scripts/screens.js" defer></script>
+  <script src="legacy/scripts/missions.js" defer></script>
+  <script src="legacy/scripts/library.js" defer></script>
+  <script src="legacy/scripts/district.js" defer></script>
+  <script src="legacy/scripts/events.js" defer></script>
+  <script type="module" src="legacy/scripts/studio.js"></script>
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
-  <div id="app"><p class="loading">Открываем Школу ЖКХ…</p></div>
-  <noscript><p class="loading">Включите JavaScript, чтобы открыть уроки и кабинет учителя.</p></noscript>
+  <div id="app" class="app"></div>
+  <dialog class="modal" id="modal" aria-labelledby="modal-title"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p>Для интерактивных заданий включи JavaScript в настройках браузера.</p></noscript>
 </body>
 </html>

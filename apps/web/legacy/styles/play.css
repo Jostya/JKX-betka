@@ -1,0 +1,323 @@
+.play-board {
+  --play-line: #d9e7db;
+  --play-panel: #edf5ef;
+  --play-file: #fbf6e8;
+  --play-file-line: #e9dfc4;
+  --play-active: #d7eee1;
+}
+
+.play-board .play-split,
+.play-board.play-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2.5vw, 26px);
+}
+
+.play-board .play-network {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.play-board.play-roles {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.play-tabs button, .play-object-list button {
+  min-height: 44px;
+}
+
+.play-object-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.play-object-list button {
+  flex: 1 0 auto;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.play-cutaway {
+  isolation: isolate;
+}
+
+.play-house-highlight {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: white;
+  background: var(--deep);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #e6f8e5a6;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.play-house-highlight.is-recorded {
+  color: var(--deep);
+  background: var(--play-active);
+}
+
+.play-ticket {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(12px, 2vw, 18px);
+  border: 1px solid var(--play-line);
+  border-radius: 12px;
+  background: var(--play-panel);
+}
+
+.play-ticket h2 {
+  line-height: 1.2;
+}
+
+.play-ticket p {
+  margin-top: 5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.play-duty {
+  background: var(--play-file);
+  border-color: var(--play-file-line);
+}
+
+.play-duty .marker-icon {
+  color: #5f4b29;
+  background: #f4e4b8;
+}
+
+.play-duty > div > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #574d37;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.play-folders, .play-ports, .play-role-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.play-folder {
+  min-width: 0;
+  border: 1px solid var(--play-file-line);
+  border-radius: 10px;
+  background: var(--play-file);
+}
+
+.play-folder.is-answer {
+  border-color: #78a68c;
+  background: var(--play-panel);
+}
+
+.play-control {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  gap: 8px;
+  padding: 8px 10px;
+  text-align: start;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--play-line);
+  border-radius: 8px;
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.play-control > svg {
+  flex: 0 0 auto;
+}
+
+.play-control:not(:disabled):is(:hover, :focus-visible), .play-control[aria-pressed="true"] {
+  color: var(--deep);
+  border-color: #588b77;
+  background: var(--play-active);
+}
+
+.play-control:focus-visible, .play-tabs button:focus-visible, .play-object-list button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--deep);
+  outline-offset: 2px;
+}
+
+.play-control:disabled {
+  color: var(--muted);
+  background: var(--play-panel);
+  cursor: default;
+  opacity: 1;
+}
+
+.play-folder .play-control {
+  width: 100%;
+  min-height: 56px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.play-folder ul, .play-network-status, .play-assigned ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.play-folder ul {
+  display: grid;
+  gap: 5px;
+  padding: 0 8px 8px;
+}
+
+.play-folder li {
+  padding: 5px 7px;
+  color: var(--deep);
+  background: #fffefa;
+  border-radius: 5px;
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+
+.play-network-scene {
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.play-network-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.play-network-status li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  color: var(--muted);
+  background: var(--play-panel);
+  border-radius: 5px;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.play-network-status li.is-online {
+  color: var(--deep);
+  background: var(--play-active);
+}
+
+.play-ports .net-list {
+  min-width: 0;
+  gap: 8px;
+}
+
+.play-ports h3 {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.play-ports .network-port {
+  border-left: 4px solid var(--wire);
+  justify-content: flex-start;
+}
+
+.play-ports .network-port.dragover {
+  background: var(--play-active);
+  border-color: #588b77;
+}
+
+.play-ports .network-port > svg:last-of-type:not(:first-child) {
+  margin-left: auto;
+}
+
+.play-assigned {
+  padding: clamp(12px, 2vw, 18px);
+  background: var(--play-panel);
+  border: 1px solid var(--play-line);
+  border-radius: 12px;
+}
+
+.play-assigned h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--deep);
+}
+
+.play-assigned h3 span {
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.play-assigned ol {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.play-assigned li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 8px;
+  background: white;
+  border-radius: 6px;
+}
+
+.play-assigned li > svg {
+  flex: 0 0 auto;
+  color: var(--teal);
+}
+
+.play-assigned li strong, .play-assigned li span {
+  display: block;
+  font-size: .84rem;
+}
+
+.play-assigned li span {
+  color: var(--muted);
+}
+
+@media (max-width: 840px) {
+  .play-board .play-split,
+  .play-board .play-network,
+  .play-board.play-split.play-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 375px) {
+  .play-ports .play-control {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+}
+.play-board .play-house { grid-template-areas: "model task" "objects task"; }
+.play-house .play-cutaway { grid-area: model; }
+.play-house .activity-side { grid-area: task; }
+.play-house .play-object-list { grid-area: objects; }
+.play-house .activity-side > .btn { scroll-margin-bottom: 80px; }
+@media (max-width: 840px) {
+  .play-board .play-house { grid-template-areas: "model" "task" "objects"; }
+  .play-board:has(.play-house) .play-tabs { order: 2; }
+  .play-house .play-cutaway { width: min(100%, 180px); justify-self: center; }
+  .play-house .play-house-highlight { width: 26px; height: 26px; }
+  .play-house .play-house-highlight svg { width: 14px; height: 14px; }
+  .play-board .play-house { gap: 9px; }
+  .play-house .play-folders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-house .play-ticket { padding: 8px 10px; }
+  .play-house .play-object-list { padding-top: 7px; border-top: 1px solid var(--play-line); }
+}

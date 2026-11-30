@@ -111,9 +111,13 @@ function theoryScreen(){
   const index=page.mission, row=Lesson.rewards[index], note=studyNotes[index];
   const practiced=Base.state.studied.includes(index) || doneCount(index)>0 || !!Base.state.runs[index].pending;
   const button=index===TOTAL-1?(practiced?'К экзамену':'Начать экзамен'):(practiced?'Вернуться к игре':'Перейти к игре');
-  return back('lessons','К списку тем')+
+  const available=isOpen(index);
+  const practiceCard='<div class="practice-next"><div class="row">'+marker(row[2],21)+'<div><h2>'+e(row[0])+'</h2><p>'+e(note.goal)+'</p></div></div>'+
+    (available?action('practice',button,'','arrow'):'<p class="fine">Игра откроется после предыдущей миссии.</p>')+'</div>';
+  const fullTheory='<div class="theory-grid"><section class="surface theory-panel" aria-label="Что нужно знать"><h2>Что нужно знать</h2>'+theoryIdeas(note)+'</section>'+
+    '<div class="stack">'+workedExample(note)+mascotNote(index)+'</div></div>';
+  return back(page.fromLibrary?'library':'lessons',page.fromLibrary?'К теории и материалам':'К миссиям')+
     '<header class="theory-head"><div><div class="eyebrow">'+icon(row[2],16)+' Урок 1 · Тема '+(index+1)+' из '+TOTAL+'</div><h1 data-focus="heading" tabindex="-1">'+e(note.title)+'</h1><p>'+e(note.summary)+'</p></div>'+studyStages(0)+'</header>'+
-    '<div class="theory-grid"><section class="surface theory-panel" aria-label="Что нужно знать"><h2>Что нужно знать</h2>'+theoryIdeas(note)+'</section>'+
-    '<div class="stack">'+workedExample(note)+mascotNote(index)+'</div></div>'+
-    '<div class="practice-next"><div class="row">'+marker(row[2],21)+'<div><h2>'+e(row[0])+'</h2><p>'+e(note.goal)+'</p></div></div>'+action('practice',button,'','arrow')+'</div>';
+    (page.fromLibrary ? fullTheory+practiceCard : workedExample(note)+practiceCard+
+      '<details class="district-places"><summary>Весь разбор темы</summary>'+fullTheory+'</details>');
 }

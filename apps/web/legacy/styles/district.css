@@ -1,0 +1,458 @@
+/* District notebook: primary wayfinding, live board and lesson controls. */
+:root {
+  --ink: #192f2b;
+  --muted: #4e655d;
+  --teal: #176558;
+  --deep: #17453d;
+  --mint: #e3f0e5;
+  --paper: #f5f7f1;
+  --line: #d4e0d7;
+  --gold: #f6d578;
+  --district-cream: #fff5d8;
+  --district-green: #dfeee3;
+  --district-row: #edf4e9;
+  --district-edge: #b9cdbf;
+  --district-radius: 22px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+body {
+  background: radial-gradient(ellipse at 80% 0, #edf3e7, transparent 48rem), var(--paper);
+}
+
+.app { grid-template-columns: 224px minmax(0, 1fr); }
+.content { max-width: 1320px; }
+.sidebar { background: #fcfdf9; }
+.sidebar .nav { gap: 6px; }
+.sidebar .brandmark { background: var(--deep); color: var(--gold); }
+.nav button.active {
+  color: var(--deep);
+  background: var(--district-green);
+  box-shadow: inset 0 0 0 1px var(--district-edge);
+}
+.nav button.active::after { background: var(--teal); }
+.mini-progress {
+  margin-inline: 2px;
+  background: var(--district-row);
+  border-color: var(--line);
+}
+.side-mode { color: var(--deep); }
+
+.district-topbar { background: #fcfdf9; }
+.district-topbar .crumb b { font-size: .9rem; }
+.district-topbar .icon-btn,
+.district-topbar .user-icon { min-width: 44px; min-height: 44px; }
+.district-topbar .chip.cash { color: #644524; background: var(--district-cream); }
+
+.district-welcome {
+  display: block;
+  margin-bottom: clamp(16px, 2.75vw, 32px);
+}
+.district-heading { min-width: 0; }
+.district-overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--teal);
+  font-size: .82rem;
+  line-height: 1.35;
+  font-weight: 790;
+}
+.district-overline svg { width: 18px; height: 18px; }
+.district-heading h1,
+h1.district-heading {
+  font-size: clamp(2.5rem, 6vw, 4.6rem);
+  letter-spacing: -.072em;
+  line-height: .99;
+  overflow-wrap: anywhere;
+}
+.district-intro {
+  max-width: 55ch;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.district-content {
+  display: grid;
+  grid-template-areas: "board notes";
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 350px);
+  align-items: start;
+  gap: clamp(14px, 2.1vw, 25px);
+}
+.district-board {
+  grid-area: board;
+  min-width: 0;
+}
+.district-field-notes {
+  grid-area: notes;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.district-board .map-frame,
+.map-frame.map-wide {
+  border: 1px solid var(--district-edge);
+  border-radius: var(--district-radius);
+  box-shadow: 0 12px 30px #143e3612;
+}
+.map-toolbar {
+  min-height: 55px;
+  padding: 5px 10px 5px 15px;
+  gap: 4px 8px;
+}
+.map-toolbar .map-caption {
+  font-size: .87rem;
+  padding: 0;
+  gap: 7px;
+}
+.map-toolbar .map-connection {
+  font-size: .73rem;
+  padding: 3px 7px;
+  background: var(--district-green);
+  border-radius: 6px;
+}
+.map-toolbar .map-full { border-color: var(--district-edge); }
+.map-frame.map-wide .map-canvas { width: min(100%, 1080px); }
+.map-canvas {
+  background: var(--district-green);
+  overflow: hidden;
+}
+.map-frame .map-canvas .city-pin,
+.map-frame .map-canvas .city-pin.home-pin,
+.map-frame .map-canvas .city-pin.map-pin-ready {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: #245b4b;
+}
+.map-frame .map-canvas .city-pin::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid #f7fff3;
+  border-radius: 11px 11px 11px 4px;
+  background: #f7fff3;
+  box-shadow: 0 3px 8px #192f2b70;
+  transform: rotate(-8deg);
+}
+.map-frame .map-canvas .city-pin::after { display: none; }
+.map-frame .map-canvas .city-pin svg {
+  position: relative;
+  width: 17px;
+  height: 17px;
+}
+.map-frame .map-canvas .city-pin.map-pin-ready:not(.home-pin)::before {
+  background: #ccefd7;
+  border-color: #b5dfc4;
+}
+.map-frame .map-canvas .city-pin.home-pin {
+  color: #fff5cb;
+  z-index: 3;
+}
+.map-frame .map-canvas .city-pin.home-pin::before {
+  inset: 3px;
+  background: #1d6250;
+  border-color: #f3da8a;
+}
+.map-frame .map-canvas .city-pin.home-pin svg { width: 21px; height: 21px; }
+.map-frame .map-canvas .city-pin:is(:hover, :focus-visible) {
+  color: #244a3c;
+  z-index: 4;
+}
+.map-frame .map-canvas .city-pin:is(:hover, :focus-visible)::before {
+  background: #fff1bb;
+  border-color: #fffdf1;
+}
+.map-frame .map-canvas .city-pin:focus-visible { outline-offset: -2px; }
+.map-canvas .map-upgrade {
+  background: var(--gold);
+  color: #45351c;
+  border-color: #fff5d8;
+  z-index: 2;
+}
+.district-pin-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .875rem;
+  margin: 9px 0 0;
+}
+.district-pin-guide svg { margin-top: 2px; color: var(--teal); }
+.district-places { margin-top: 12px; }
+.district-places > summary {
+  display: list-item;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--deep);
+  font-size: .86rem;
+  font-weight: 730;
+  cursor: pointer;
+}
+.district-places[open] > summary { margin-bottom: 8px; }
+.district-places .chapter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.district-places .chapter-mini { min-height: 48px; }
+
+.district-coach {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 13px;
+  padding: 18px;
+  border: 1px solid #315e49;
+  border-radius: var(--district-radius);
+  background: #215147;
+  color: #fffef5;
+  box-shadow: 0 12px 25px #143e3621;
+}
+.district-coach > img,
+.district-coach > .mascot-photo {
+  width: 100%;
+  max-width: 116px;
+  aspect-ratio: 1;
+  display: block;
+  object-fit: cover;
+  align-self: start;
+  border-radius: 15px;
+  border: 1px solid #fff3d84d;
+  background: #426e5b;
+}
+.coach-copy { min-width: 0; }
+.coach-copy > :first-child { margin-top: 0; }
+.coach-title {
+  font-size: clamp(1.2rem, 1.86vw, 1.6rem);
+  line-height: 1.11;
+  overflow-wrap: anywhere;
+}
+.coach-copy p {
+  max-width: 35ch;
+  margin-top: 7px;
+  color: #e2ede3;
+  font-size: .875rem;
+}
+.district-coach .district-overline,
+.district-coach .eyebrow { color: #fde6a6; font-size: .77rem; letter-spacing: 0; text-transform: none; }
+.coach-cta,
+.coach-copy > .btn { margin-top: 12px; }
+.district-coach > .coach-cta { grid-column: 1 / -1; margin-top: 2px; }
+.coach-cta .btn,
+.btn.coach-cta,
+.coach-copy > .btn {
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 11px;
+  border-color: #f9dd8d;
+  background: var(--gold);
+  color: #263d2b;
+  font-size: .88rem;
+  font-weight: 810;
+}
+.coach-cta .btn:hover,
+.btn.coach-cta:hover,
+.coach-copy > .btn:hover { background: #ffe7a0; }
+.district-coach .coach-copy .study-stages { margin-top: 11px; }
+.district-coach .coach-copy .study-stages span { color: inherit; }
+
+.district-reward-strip {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  padding: 15px 16px;
+  border: 1px solid var(--district-edge);
+  border-radius: 16px;
+  background: #fcfdf8;
+}
+.district-reward-strip h2 { font-size: 1.08rem; }
+.district-reward-strip p { color: var(--muted); font-size: .85rem; }
+.district-reward-strip .row { gap: 6px 10px; }
+.district-reward-strip .marker-icon { background: var(--district-cream); color: #704d29; }
+.district-reward-strip .reward-line,
+.district-reward-strip .chip { font-variant-numeric: tabular-nums; }
+.district-reward-strip .btn { min-height: 44px; }
+.district-reward-strip > .section-head { margin: 0; }
+.district-reward-strip .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.district-reward-strip .stat { padding: 8px; }
+.district-reward-strip .stat-top b { font-size: .7rem; }
+
+.mission-card,
+.lesson-banner,
+.teacher-slide { border-color: var(--district-edge); }
+.mission-card:not(:disabled) .marker-icon { color: var(--deep); background: var(--district-green); }
+.mission-card[aria-current="step"] {
+  border-color: var(--teal);
+  box-shadow: inset 3px 0 var(--teal);
+}
+.lesson-banner { background: var(--district-row); }
+.activity, .modal { border-radius: 20px; }
+.choice, .tab-btn, .role-btn { min-height: 44px; }
+.modal .btn, .modal .icon-btn { min-height: 44px; }
+.modal .icon-btn { min-width: 44px; }
+.completed .marker-icon, .completion .marker-icon { background: var(--district-cream); color: #694a22; }
+
+.mobile-tabs { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .content[data-section-enter] {
+    animation: district-section-enter 150ms var(--ease-out) both;
+  }
+  @keyframes district-section-enter {
+    from { opacity: .92; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 185px minmax(0, 1fr); }
+  .district-content { grid-template-columns: minmax(0, 1fr) minmax(250px, 290px); }
+}
+@media (max-width: 930px) {
+  .district-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "notes" "board";
+  }
+  .district-coach { grid-template-columns: 76px minmax(0, 1fr); }
+  .district-coach .coach-cta,
+  .coach-copy > .btn { width: fit-content; max-width: 100%; }
+  .coach-cta .btn,
+  .btn.coach-cta,
+  .coach-copy > .btn { min-width: min(100%, 138px); }
+}
+@media (max-width: 840px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar.open { width: min(280px, calc(100vw - 44px)); }
+  .menu-shade { background: #102e25a0; }
+  .mobile-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 5px max(7px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
+    border-top: 1px solid var(--district-edge);
+    background: #fcfdf9;
+    box-shadow: 0 -3px 20px #132f2710;
+  }
+  .mobile-tabs button,
+  .mobile-tabs a {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 53px;
+    padding: 4px 2px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: clamp(.63rem, 2.3vw, .8rem);
+    font-weight: 750;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .mobile-tabs svg { width: 19px; height: 19px; }
+  .mobile-tabs :is(.active, [aria-current="page"]) {
+    color: var(--deep);
+    background: var(--district-green);
+    border-color: var(--district-edge);
+  }
+  .app:has(.mobile-tabs) .content {
+    padding-bottom: calc(91px + env(safe-area-inset-bottom));
+  }
+  body:has(.mobile-tabs) .toast {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .teacher-project .mobile-tabs,
+  .app:has(.sidebar.open) .mobile-tabs { display: none; }
+  .teacher-project .app:has(.mobile-tabs) .content { padding-bottom: 30px; }
+  .teacher-project .district-topbar .menu-toggle { display: none; }
+}
+@media (max-width: 610px) {
+  .content { padding: 21px 15px 28px; }
+  .district-topbar {
+    padding-inline: 12px;
+    min-height: 56px;
+    height: auto;
+  }
+  .district-topbar .top-actions { gap: 4px; }
+  .district-topbar .chip { gap: 3px; font-size: .72rem; }
+  .district-topbar .chip.cash { min-width: 44px; }
+  .district-topbar .crumb b { font-size: .83rem; line-height: 1.2; }
+  .district-welcome { margin-bottom: 15px; }
+  .district-intro { margin-top: 8px; font-size: .94rem; }
+  .district-content { row-gap: 14px; }
+  .district-field-notes { gap: 12px; }
+  .district-coach {
+    grid-template-columns: 69px minmax(0, 1fr);
+    gap: 11px;
+    padding: 13px;
+  }
+  .district-coach > img { border-radius: 10px; }
+  .coach-copy p { margin-top: 5px; line-height: 1.4; }
+  .district-coach .coach-cta,
+  .coach-copy > .btn { max-width: 100%; }
+  .coach-cta,
+  .coach-copy > .btn { margin-top: 8px; }
+  .district-reward-strip { padding: 12px 13px; }
+  .map-toolbar { padding-inline: 10px; }
+  .map-toolbar .map-caption { font-size: .82rem; }
+  .map-toolbar .map-connection { font-size: .69rem; }
+  .district-pin-guide { font-size: .82rem; }
+}
+@media (max-width: 360px) {
+  .district-coach { grid-template-columns: 60px minmax(0, 1fr); }
+  .district-places .chapter-strip { grid-template-columns: minmax(0, 1fr); }
+  .map-frame .map-canvas .city-pin::before { inset: 9px; }
+  .map-frame .map-canvas .city-pin.home-pin::before { inset: 6px; }
+  .map-frame .map-canvas .city-pin svg { width: 14px; height: 14px; }
+  .map-frame .map-canvas .city-pin.home-pin svg { width: 18px; height: 18px; }
+}
+@media print {
+  .mobile-tabs { display: none !important; }
+  .app:has(.mobile-tabs) .content { padding: 0; }
+  body { background: #fff; }
+}
+.home-pin-label {
+  position: absolute; left: 50%; top: calc(100% - 1px); transform: translateX(-50%);
+  padding: 2px 6px; border-radius: 5px; background: #1f5a4e; color: #fff;
+  font-size: .72rem; font-weight: 750; line-height: 1.35; white-space: nowrap; pointer-events: none;
+}
+.district-reward-heading, .district-reward-values {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 9px;
+}
+.district-reward-heading .text-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
+.district-reward-values { justify-content: flex-start; }
+.district-reward-values span { padding: 5px 8px; background: #edf5e8; border-radius: 7px; color: #34564a; font-size: .78rem; }
+.district-reward-values b { color: #174338; }
+.district-topbar button.chip.xp { min-width: 44px; min-height: 44px; }
+.worked-example + .practice-next { margin-block: 10px; }
+@media (max-width: 620px) {
+  .district-intro { margin-top: 4px; }
+  .district-places .chapter-strip { grid-template-columns: minmax(0,1fr); }
+  .map-wide .map-canvas .city-pin:not(.home-pin):not(:focus-visible) svg { width: 15px; height: 15px; }
+}
+.district-content { grid-template-areas: "board notes" "board rewards"; grid-template-rows: auto 1fr; }
+.district-reward-strip { grid-area: rewards; }
+.coach-reward { display: block; color: #ffedb5; font-size: .8rem; margin-top: 6px; }
+.map-upgrade:focus { outline: 3px solid #9f5723; outline-offset: 4px; }
+.upgrade-action { flex-wrap: wrap; }
+.completion { scroll-margin-block: 14px 85px; }
+@media (max-width: 930px) {
+  .district-content { grid-template-areas: "notes" "board" "rewards"; grid-template-rows: auto; }
+}

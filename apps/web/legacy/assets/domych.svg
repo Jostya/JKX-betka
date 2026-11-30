@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 184" role="img" aria-labelledby="name">
+<title id="name">Домыч, домик с ключом</title>
+<ellipse cx="87" cy="169" rx="62" ry="9" fill="#173f35" opacity=".24"/>
+<path d="M61 144v20H44m62-20v20h19" fill="none" stroke="#724733" stroke-width="13" stroke-linecap="round"/>
+<path d="M27 104 11 119m132-14 19 17" stroke="#a8553e" stroke-width="14" stroke-linecap="round"/>
+<rect x="31" y="64" width="113" height="86" rx="14" fill="#f7d899" stroke="#74483a" stroke-width="4"/>
+<path d="M31 135h113v10a9 9 0 0 1-9 9H40a9 9 0 0 1-9-9Z" fill="#d88757"/>
+<path d="M114 42V17h18v38" fill="#e7865c" stroke="#74483a" stroke-width="4"/>
+<path d="m19 76 65-55a8 8 0 0 1 10 0l63 55" fill="#e67c5d" stroke="#74483a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26 73h124" stroke="#74483a" stroke-width="6" stroke-linecap="round"/>
+<path d="m45 58 92 .1" stroke="#f5aa80" stroke-width="4" stroke-linecap="round"/>
+<circle cx="70" cy="98" r="5.5" fill="#352c25"/><circle cx="106" cy="98" r="5.5" fill="#352c25"/>
+<path d="M80 107q8 8 16 0" stroke="#9c543d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="54" cy="109" r="6" fill="#ed9d7e"/><circle cx="121" cy="109" r="6" fill="#ed9d7e"/>
+<path d="M75 150v-16a12 12 0 0 1 24 0v16" fill="#af6c50" stroke="#74483a" stroke-width="3"/>
+<g transform="translate(116 125) rotate(-13)">
+  <path d="M2 0h33v8h-7v8h-8V8H2" fill="#ffc759" stroke="#8d562a" stroke-width="3" stroke-linejoin="round"/>
+  <circle r="12" fill="#ffc759" stroke="#8d562a" stroke-width="3"/><circle r="4" fill="#fff0b0"/>
+</g>
+<circle cx="145" cy="127" r="8" fill="#ffdf9a" stroke="#8d562a" stroke-width="3"/>
+</svg>
