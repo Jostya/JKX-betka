@@ -64,7 +64,10 @@ function activeDistrictSection() {
 }
 
 function pilotBrand(target) {
-  return `<button class="pilot-brand" type="button" data-action="go" data-value="${target}"><span class="pilot-brand-icon">${icon('building',21)}</span>Школа ЖКХ</button>`;
+  return `<button class="pilot-brand" type="button" data-action="go" data-value="${target}">
+    <img class="pilot-brand-portrait" src="${new URL('domych-brand.webp',artRoot)}" width="42" height="35" alt="">
+    <span>Школа <strong>ЖКХ</strong></span>
+  </button>`;
 }
 
 function pilotHeader() {

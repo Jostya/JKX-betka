@@ -24,10 +24,15 @@ function welcomeProfileForm() {
     <form class="welcome-form" id="welcome-profile">
       <label for="welcome-name">Имя или ник</label>
       <input id="welcome-name" name="name" maxlength="32" autocomplete="off" placeholder="Например, Саша" value="${e(name??'')}" required>
-      <label for="welcome-grade">В каком ты классе?</label>
-      <select id="welcome-grade" name="grade" required>
-        <option value="">Выбери класс</option>${pupilGradeOptions(grade)}
-      </select>
+      <fieldset class="welcome-grade">
+        <legend>В каком ты классе?</legend>
+        <div class="welcome-grade-options">
+          ${pupilGrades.map(value=>`<label class="welcome-grade-option">
+            <input type="radio" name="grade" value="${value}" aria-label="${value} класс"${Number(grade)===value?' checked':''} required>
+            <span aria-hidden="true">${value}</span>
+          </label>`).join('')}
+        </div>
+      </fieldset>
       <p class="welcome-hint">Имя и класс сохранятся в этом браузере.</p>
       <div class="welcome-actions">
         <button class="btn" type="submit">Дальше${icon('chevron',19)}</button>

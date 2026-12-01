@@ -7,16 +7,18 @@
 
 .pilot-header { background: #fffaf5; }
 .pilot-header-inner { min-height: 72px; }
-.pilot-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 1.15rem; }
-.pilot-brand-icon {
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  border-radius: 10px;
-  background: #a94329;
-  color: #fff;
+.pilot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 1.22rem;
+  font-weight: 400;
+  letter-spacing: -.025em;
 }
+.pilot-brand strong { font-weight: 800; }
+.pilot-brand-portrait { display: block; width: 42px; height: 35px; object-fit: contain; }
+.pilot-brand:focus-visible { outline: 2px solid #88341f; outline-offset: 3px; border-radius: 6px; }
 .pilot-nav button[aria-current] { color: #792f1c; }
 .pilot-tools { gap: 8px; }
 .pilot-avatar[aria-current] { box-shadow: inset 0 0 0 2px var(--pilot-accent); }
@@ -258,7 +260,7 @@
   .pilot-nav { gap: 2px; width: 100%; }
   .pilot-nav button { padding-inline: 5px; font-size: clamp(.74rem,3.55vw,.91rem); }
   .pilot-brand { font-size: 1.06rem; }
-  .pilot-brand-icon { width: 31px; height: 31px; }
+  .pilot-brand-portrait { width: 36px; height: 32px; }
   .pilot-district { grid-template-columns: minmax(0,1fr); }
   .pilot-landmarks { padding-inline: 11px; }
 }

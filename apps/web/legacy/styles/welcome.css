@@ -4,9 +4,9 @@
   align-items: center;
 }
 
-.welcome-header .pilot-brand:focus-visible,
 .welcome-text-button:focus-visible,
-.welcome :is(input, select):focus-visible {
+.welcome-form > input:focus-visible,
+.welcome-grade-option input:focus-visible + span {
   outline: 2px solid #88442e;
   outline-offset: 3px;
 }
@@ -64,10 +64,10 @@
   max-width: 400px;
 }
 
-.welcome-form label { font-weight: 720; }
-.welcome-form label:not(:first-child) { margin-top: 6px; }
+.welcome-form > label,
+.welcome-grade legend { font-weight: 720; }
 
-.welcome-form :is(input, select) {
+.welcome-form > input {
   width: 100%;
   min-height: 51px;
   border: 1px solid #cbb3a1;
@@ -78,8 +78,56 @@
   font: inherit;
 }
 
-.welcome-form input::placeholder { color: #786357; }
-.welcome-form select { cursor: pointer; }
+.welcome-form > input::placeholder { color: #786357; }
+
+.welcome-grade {
+  width: 100%;
+  min-inline-size: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.welcome-grade legend { padding: 0 0 6px; }
+
+.welcome-grade-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.welcome-grade-option { position: relative; }
+
+.welcome-grade-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.welcome-grade-option span {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #cbb3a1;
+  border-radius: 8px;
+  background: #fffaf5;
+  color: #743c28;
+  font-weight: 720;
+}
+
+@media (hover: hover) {
+  .welcome-grade-option:hover span { background: #f2e3d6; }
+}
+
+.welcome-grade-option input:checked + span {
+  border-color: #a94329;
+  background: #a94329;
+  color: #fff;
+}
 .welcome-hint { margin: 3px 0 8px; color: var(--muted); font-size: .88rem; }
 
 .welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -176,7 +224,12 @@
 
 .district-guide .domych-guide-art { width: 68px; height: 68px; object-fit: contain; flex: none; }
 .district-guide strong { display: block; line-height: 1.2; }
-.district-guide .welcome-text-button { justify-content: start; padding-inline: 0 9px; text-align: left; }
+.district-guide .welcome-text-button {
+  justify-content: start;
+  margin-inline-start: -9px;
+  padding-inline: 9px;
+  text-align: left;
+}
 
 @media (max-width: 760px) {
   [data-screen="welcome"] .content { width: min(100%, 560px); }
@@ -187,4 +240,8 @@
 
 @media (max-width: 374px) {
   .welcome-actions .btn { min-height: 44px; padding-inline: 10px; }
+}
+
+@media (max-width: 329px) {
+  .welcome-grade-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

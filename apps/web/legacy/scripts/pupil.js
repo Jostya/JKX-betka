@@ -1,6 +1,7 @@
 "use strict";
 
 const profileAvatars = { key:'Ключ', home:'Дом', sun:'Солнце', leaf:'Лист' };
+const pupilGrades = Array.from({length:11},(_,i)=>i+1);
 const noticePanel = document.getElementById('notice-drawer');
 let noticeTrigger = null;
 
@@ -93,8 +94,8 @@ noticePanel.addEventListener('close',()=>{
 });
 
 function pupilGradeOptions(grade) {
-  return Array.from({length:11},(_,i)=>
-    `<option value="${i+1}"${String(grade)===String(i+1)?' selected':''}>${i+1} класс</option>`).join('');
+  return pupilGrades.map(value=>
+    `<option value="${value}"${Number(grade)===value?' selected':''}>${value} класс</option>`).join('');
 }
 
 function savePupilIdentity(fields) {
