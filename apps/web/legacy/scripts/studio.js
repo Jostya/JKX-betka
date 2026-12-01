@@ -1,11 +1,12 @@
 import { escape } from '../../src/app/ui.js';
-import { isCorrect, validateLesson, validatePdf } from '../../src/core/lesson.js';
-import { listLessons, listProgress, saveAnswer, saveLesson, startLesson } from '../../src/core/repository.js';
+import { isCorrect, MAX_RESPONSE_CHARS, responseFileTypes, validateAttachment, validateLesson, validateResponse } from '../../src/core/lesson.js';
+import { listLessons, listProgress, listSubmissions, saveAnswer, saveLesson, saveSubmission, startLesson } from '../../src/core/repository.js';
 import { lessonScreen } from '../../src/student/screens.js';
 import { editor, emptyQuestion, newDraft, questionEditor, readEditor } from '../../src/teacher/screens.js';
 
 let lessons = [];
 let progress = {};
+let submissions = {};
 let storageError = '';
 let publishedTitle = '';
 
@@ -16,6 +17,7 @@ function studioButton(intent, label, { id = '', variant = 'secondary', index = '
 
 function lessonStatus(lesson) {
   if (lesson.status === 'draft') return 'Черновик';
+  if (submissions[lesson.id]) return 'Есть ответ ученика';
   if (progress[lesson.id]?.completed) return 'Пройден';
   if (progress[lesson.id]?.phase) return 'В процессе';
   return 'Опубликован';
@@ -31,13 +33,15 @@ function studioRows(entries, teacher) {
   </li>`).join('');
 }
 
-function publishedList() {
+function publishedList(activeId) {
   const published = lessons.filter(lesson => lesson.status === 'published');
   if (!published.length) return '';
-  return `<section class="surface studio-list-panel" aria-labelledby="studio-published">
-    <h2 id="studio-published">Уроки преподавателя</h2>
-    <ul class="studio-list">${studioRows(published, false)}</ul>
-  </section>`;
+  return `<section class="library-group"><h2>От учителя</h2><ul>${published.map(lesson => `
+    <li data-library-item><button type="button" class="library-topic" data-studio="open"
+      data-lesson="${escape(lesson.id)}"${activeId === lesson.id ? ' aria-current="page"' : ''}>
+      ${escape(lesson.title)}${submissions[lesson.id] ? '<small class="library-lesson-status">Ответ отправлен</small>' :
+      progress[lesson.id]?.completed ? '<small class="library-lesson-status">Пройден</small>' : ''}
+    </button></li>`).join('')}</ul></section>`;
 }
 
 function teacherList() {
@@ -45,7 +49,8 @@ function teacherList() {
     <div class="studio-list-head"><h2 id="studio-teacher">Мои уроки</h2>
     ${storageError ? '' : studioButton('new', 'Создать урок', { variant: '' })}</div>
     ${storageError ? `<p role="alert">${escape(storageError)}</p>` : ''}
-    ${publishedTitle ? `<p class="studio-notice" role="status">Урок «${escape(publishedTitle)}» опубликован в разделе «Теория и материалы».</p>` : ''}
+    ${publishedTitle ? `<p class="studio-notice" role="status">Урок «${escape(publishedTitle)}» опубликован в разделе «Уроки».</p>` : ''}
+    <p class="studio-local">Демо для одного ученика. Уроки, ответы и файлы хранятся в этом браузере и доступны при смене роли на этом устройстве.</p>
     ${lessons.length ? `<ul class="studio-list">${studioRows(lessons, true)}</ul>` : '<p>Подготовьте собственный урок и опубликуйте его для учеников.</p>'}
   </section>`;
 }
@@ -71,8 +76,8 @@ function preview(id) {
 
 function open(id) {
   if (Base.teacher || !lessons.some(lesson => lesson.id === id && lesson.status === 'published')) return;
-  show({ mode: 'student', id, practice: progress[id]?.phase === 'mission' });
-  void rememberStep(id, progress[id]?.phase === 'mission' ? 'mission' : 'theory');
+  show({ mode: 'student', id, practice: false });
+  void rememberStep(id, 'theory');
 }
 
 async function rememberStep(id, phase) {
@@ -107,7 +112,8 @@ function rewriteLink(link, intent, label = link.textContent, index = '') {
 
 function studentScreen(view, lesson) {
   const previewing = view.mode === 'preview';
-  return embed(lessonScreen({
+  if (!view.practice || lesson.assignmentType === 'open') return readingScreen(view, lesson);
+  const markup = embed(lessonScreen({
     lesson,
     progress: progress[lesson.id],
     preview: previewing,
@@ -117,7 +123,7 @@ function studentScreen(view, lesson) {
     const back = content.querySelector('.back-link');
     if (previewing && lesson.status === 'draft') rewriteLink(back, 'return-editor');
     else if (previewing) rewriteLink(back, 'return-teacher');
-    else rewriteLink(back, 'return-library', 'К теории и материалам');
+    else rewriteLink(back, 'return-theory', 'К теории урока');
 
     for (const link of content.querySelectorAll('a[href*="/mission"]')) {
       const index = link.hash.split('/mission/')[1] ?? '';
@@ -133,12 +139,74 @@ function studentScreen(view, lesson) {
       control.dataset.studio = 'pdf';
     }
   });
+  return previewing ? markup : libraryFrame(markup, { customId: lesson.id, materials: authoredMaterials(lesson) });
+}
+
+function authoredMaterials(lesson) {
+  const file = lesson.attachment ?? lesson.pdf;
+  if (!file) return '';
+  const format = file.name.toLowerCase().endsWith('.pptx') ? 'PPTX' : 'PDF';
+  return `<aside class="library-materials" aria-labelledby="studio-files">
+    <h2 id="studio-files">Материалы урока</h2>
+    <button class="library-file" type="button" data-studio="pdf">${icon('book', 22)}
+      <span><strong>${escape(file.name)}</strong><small>Скачать ${format}</small></span>${icon('chevron', 17)}</button>
+  </aside>`;
+}
+
+function responseCard(response, teacher) {
+  if (!response) return teacher ? '<section class="studio-response"><h2>Ответ ученика</h2><p>Ответа пока нет.</p></section>' : '';
+  const when = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' }).format(response.submittedAt);
+  return `<section class="studio-response"><h2>${teacher ? 'Ответ ученика' : 'Твой ответ'}</h2>
+    <p class="studio-local">${teacher ? 'Сохранён' : 'Отправлен'} ${escape(when)}</p>
+    ${response.text ? `<p class="studio-response-text">${escape(response.text)}</p>` : ''}
+    ${response.file ? studioButton('response-file', 'Скачать ' + response.file.name) : ''}
+  </section>`;
+}
+
+function studentAssignment(lesson) {
+  const previous = submissions[lesson.id];
+  return `<section class="studio-assignment">
+    <h2>Задание</h2><p class="studio-response-text">${escape(lesson.assignment)}</p>
+    ${responseCard(previous, false)}
+    <form id="open-assignment">
+      <label>${previous ? 'Обновить ответ' : 'Твой ответ'}<textarea rows="4" name="response" maxlength="${MAX_RESPONSE_CHARS}" placeholder="Напиши ответ">${escape(previous?.text)}</textarea></label>
+      <label>Приложить файл <span class="studio-local">До 10 МБ</span><input type="file" name="responseFile" accept="${responseFileTypes.join(',')}"></label>
+      ${previous?.file ? '<label class="studio-checkbox"><input type="checkbox" name="removeResponseFile"> Убрать прикреплённый файл</label>' : ''}
+      <p class="studio-local">Ответ сохраняется для просмотра учителем в этом браузере.</p>
+      <p class="studio-assignment-status" role="status" tabindex="-1"></p>
+      <button class="btn" type="submit">${previous ? 'Сохранить новый ответ' : 'Отправить ответ'}</button>
+    </form>
+  </section>`;
+}
+
+function readingScreen(view, lesson) {
+  const previewing = view.mode === 'preview';
+  const picture = lesson.theory.split(/\r?\n\s*\r?\n/).map(paragraph => '<p>' + escape(paragraph) + '</p>').join('');
+  const linkedMission = Object.hasOwn(pilotMissions, lesson.pilotMission);
+  const mission = linkedMission && !previewing ? `<button class="btn" type="button" data-action="mission" data-value="${lesson.pilotMission}"
+    data-authored-origin="${escape(lesson.id)}">К миссии «${escape(pilotMissions[lesson.pilotMission].title ?? Lesson.rewards[lesson.pilotMission][0])}»</button>` : '';
+  const practice = lesson.assignmentType === 'open'
+    ? previewing ? `<section class="studio-assignment"><h2>Открытое задание</h2><p class="studio-response-text">${escape(lesson.assignment)}</p></section>
+      ${lesson.status === 'published' ? responseCard(submissions[lesson.id], true) : ''}` : studentAssignment(lesson)
+    : studioButton('practice', !previewing && progress[lesson.id]?.completed ? 'Посмотреть результат' : 'К заданию', { variant: '' });
+  const reader = `<h1 data-focus="heading" tabindex="-1">${escape(lesson.title || 'Черновик урока')}</h1>
+    ${lesson.summary ? `<p class="studio-lesson-lead">${escape(lesson.summary)}</p>` : ''}
+    <div class="studio-lesson-body">${picture}</div>
+    ${mission ? `<div class="studio-linked-mission">${mission}</div>` : ''}
+    ${practice}`;
+  if (!previewing) return libraryFrame(reader, { customId: lesson.id, materials: authoredMaterials(lesson) });
+  const returnToEditor = lesson.status === 'draft';
+  return `<div class="district-studio studio-preview">
+    ${studioButton(returnToEditor ? 'return-editor' : 'return-teacher', returnToEditor ? 'К редактору' : 'К урокам учителя')}
+    <p class="studio-notice">Предпросмотр урока</p>${reader}${authoredMaterials(lesson)}
+  </div>`;
 }
 
 function screen() {
   const view = page.authored;
   if (view?.mode === 'edit' && Base.teacher) {
-    return embed(editor(view.draft, view.message), content => {
+    const missions = Object.keys(pilotMissions).map(Number).map(index => [index, pilotMissions[index].title ?? Lesson.rewards[index][0]]);
+    return embed(editor(view.draft, view.message, missions), content => {
       rewriteLink(content.querySelector('.back-link'), 'return-teacher');
     });
   }
@@ -165,10 +233,13 @@ async function handleEditor(form, intent) {
   buttons.forEach(button => { button.disabled = true; });
 
   try {
-    if (form.elements.removePdf?.checked) delete draft.pdf;
+    if (form.elements.removePdf?.checked || file) {
+      delete draft.pdf;
+      delete draft.attachment;
+    }
     if (file) {
-      await validatePdf(file);
-      draft.pdf = file;
+      await validateAttachment(file);
+      draft.attachment = file;
     }
     if (intent === 'publish') {
       const message = validateLesson(draft);
@@ -181,6 +252,7 @@ async function handleEditor(form, intent) {
     if (page.authored !== view || !form.isConnected) return;
     if (intent === 'publish') {
       publishedTitle = saved.title;
+      if (typeof announcePilotLesson === 'function') announcePilotLesson(saved.title);
       go('teacher');
     } else if (intent === 'preview') preview(saved.id);
     else show({ mode: 'edit', draft: saved, message: 'Черновик сохранён.' });
@@ -241,15 +313,49 @@ async function handleAnswer(form) {
   }
 }
 
-function downloadPdf() {
-  const lesson = lessons.find(item => item.id === page.authored?.id);
-  if (!lesson?.pdf) return;
-  const url = URL.createObjectURL(lesson.pdf);
+function downloadFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = lesson.pdf.name;
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+async function submitAssignment(form) {
+  const view = page.authored;
+  if (Base.teacher || view.mode !== 'student') return;
+  const previous = submissions[view.id];
+  const text = form.elements.response.value.trim();
+  const file = form.elements.responseFile.files[0] ?? (form.elements.removeResponseFile?.checked ? null : previous?.file) ?? null;
+  const button = form.querySelector('button[type="submit"]');
+  const status = form.querySelector('.studio-assignment-status');
+  const report = message => {
+    status.textContent = message;
+    status.focus();
+  };
+  if (button.disabled) return;
+  const error = validateResponse(text, file);
+  if (error) return report(error);
+  button.disabled = true;
+  try {
+    const saved = await saveSubmission(view.id, text, file);
+    if (!saved) return report('Задание недоступно. Открой урок заново.');
+    submissions[view.id] = saved;
+    if (page.authored === view && form.isConnected) {
+      render();
+      const confirmation = document.querySelector('.studio-assignment-status');
+      if (confirmation) {
+        confirmation.textContent = 'Ответ сохранён.';
+        confirmation.focus();
+      }
+    }
+  } catch {
+    report('Ответ не сохранился. Проверь размер файла и доступное место в браузере.');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 document.addEventListener('click', event => {
@@ -270,7 +376,12 @@ document.addEventListener('click', event => {
   if (studio === 'return-editor') return edit(view.id);
   if (studio === 'return-teacher') return go('teacher');
   if (studio === 'return-library') return go('library');
-  if (studio === 'pdf') return downloadPdf();
+  if (studio === 'return-theory') return show({ ...view, practice: false });
+  if (studio === 'pdf') {
+    const current = lessons.find(item => item.id === view.id);
+    return downloadFile(current?.attachment ?? current?.pdf);
+  }
+  if (studio === 'response-file') return downloadFile(submissions[view.id]?.file);
   if (studio === 'next') return render(progress[view.id]?.completed ? 'heading' : 'studio-question', true);
   if (studio === 'practice') {
     if (view.mode === 'student') void rememberStep(view.id, 'mission');
@@ -278,18 +389,32 @@ document.addEventListener('click', event => {
   }
 });
 
+document.addEventListener('change', event => {
+  const select = event.target.closest('#editor select[name="assignmentType"]');
+  if (!select) return;
+  for (const fields of select.form.querySelectorAll('[data-assignment]')) {
+    fields.hidden = fields.dataset.assignment !== select.value;
+  }
+});
+
 document.addEventListener('submit', event => {
-  if (page.screen !== 'authored' || !event.target.closest('.district-studio')) return;
+  if (page.screen !== 'authored') return;
+  const form = event.target;
+  if (!['editor', 'answer', 'open-assignment'].includes(form.id)) return;
   event.preventDefault();
-  if (event.target.id === 'editor') void handleEditor(event.target, event.submitter?.value ?? 'save');
-  if (event.target.id === 'answer') void handleAnswer(event.target);
+  if (form.id === 'editor') void handleEditor(form, event.submitter?.value ?? 'save');
+  if (form.id === 'answer') void handleAnswer(form);
+  if (form.id === 'open-assignment') void submitAssignment(form);
 });
 
 window.DistrictStudio = { publishedList, teacherList, screen, open, newLesson, edit };
 
-Promise.all([listLessons(), listProgress()]).then(([saved, results]) => {
+Promise.all([listLessons(), listProgress(), listSubmissions()]).then(([saved, results, responses]) => {
   lessons = saved;
   progress = results;
+  submissions = responses;
+  const id = /^#\/lesson\/([^/]+)$/.exec(location.hash)?.[1];
+  if (id && !page.authored && !Base.teacher) open(id);
 }).catch(() => {
   storageError = 'Уроки преподавателя сейчас недоступны. Проверьте разрешение на хранение данных в браузере.';
 }).finally(() => {

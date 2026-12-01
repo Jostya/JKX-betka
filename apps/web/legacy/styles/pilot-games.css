@@ -1,0 +1,536 @@
+.pilot-mission-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 0 14px;
+}
+
+.pilot-game {
+  --game-line: #d6e5dc;
+  --game-green: #dcefe4;
+  --game-cream: #fcf4e4;
+  --game-cream-line: #e7d8b8;
+  --game-dark: #193d35;
+  border-color: var(--game-line);
+}
+
+.pilot-game-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2.4vw, 29px);
+}
+
+.pilot-game-side {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 11px;
+}
+
+.pilot-game-side > .btn {
+  justify-self: start;
+}
+
+.pilot-game-image, .pilot-house-art > img, .pilot-house-art > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pilot-game-ticket {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: clamp(12px, 2vw, 18px);
+  color: var(--game-dark);
+  background: var(--game-green);
+  border: 1px solid var(--game-line);
+  border-radius: 12px;
+}
+
+.pilot-game-ticket h2 {
+  line-height: 1.2;
+  margin: 0;
+}
+
+.pilot-game-ticket p {
+  margin-top: 5px;
+  line-height: 1.45;
+}
+
+.pilot-game-ticket > div {
+  min-width: 0;
+}
+
+.pilot-game-button {
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--game-line);
+  border-radius: 10px;
+  background: white;
+  color: var(--game-dark);
+  font-size: .9rem;
+  font-weight: 720;
+  line-height: 1.25;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.pilot-game-button > svg {
+  flex: 0 0 auto;
+}
+
+.pilot-game-button:is(:hover, :focus-visible):not(:disabled),
+.pilot-game-button[aria-pressed="true"],
+.pilot-game-button.pilot-drop-hover {
+  border-color: #4c846e;
+  background: var(--game-green);
+}
+
+.pilot-game-button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 1;
+}
+
+.pilot-game-button:focus-visible,
+.pilot-house-pin:focus-visible,
+.pilot-coin-return:focus-visible {
+  outline: 2px solid var(--game-dark);
+  outline-offset: 3px;
+  z-index: 3;
+}
+
+.pilot-house-art {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.pilot-house-art > img {
+  border-radius: 13px;
+}
+
+.pilot-house-pin {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%,-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  z-index: 1;
+  background: white;
+  color: var(--game-dark);
+  border: 2px solid #d4eee1;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px #18342f60;
+}
+
+.pilot-house-pin.is-done {
+  background: #d0eee0;
+}
+
+.pilot-house-pin[aria-pressed="true"] {
+  z-index: 2;
+  background: #195e50;
+  border-color: white;
+  color: white;
+  box-shadow: 0 0 0 4px #d4eee1af, 0 3px 8px #18342f60;
+}
+
+.pilot-object-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pilot-object-index > .tab-btn {
+  min-height: 44px;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.pilot-house-folders, .pilot-jars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 9px;
+}
+
+.pilot-house-folder {
+  min-width: 0;
+  min-height: 105px;
+  background: var(--game-cream);
+  border: 1px solid var(--game-cream-line);
+  border-radius: 12px;
+}
+
+.pilot-house-folder.is-key {
+  border-color: #7aa68a;
+  background: var(--game-green);
+}
+
+.pilot-house-folder > button {
+  width: 100%;
+  min-height: 53px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.pilot-house-folder > button > svg:last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+
+.pilot-house-folder ul,
+.pilot-utility-status {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pilot-house-folder ul {
+  display: grid;
+  gap: 5px;
+  padding: 0 8px 8px;
+}
+
+.pilot-house-folder li {
+  padding: 6px 8px;
+  background: #fffefa;
+  border-radius: 6px;
+  color: var(--game-dark);
+  font-size: .82rem;
+}
+
+.pilot-network-game {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+}
+
+.pilot-building-preview,
+.pilot-courtyard,
+.pilot-talk-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+}
+
+.pilot-utility-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pilot-utility-status > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f0f3ef;
+  color: var(--muted);
+  font-size: .83rem;
+  font-weight: 650;
+}
+
+.pilot-utility-status > li.is-ready {
+  background: var(--game-green);
+  color: var(--game-dark);
+}
+
+.pilot-wire-head,
+.pilot-wiring {
+  --wire-columns: minmax(0, 1fr) clamp(36px, 15%, 104px) minmax(0, 1fr);
+  display: grid;
+  grid-template-columns: var(--wire-columns);
+  gap: 7px 0;
+}
+
+.pilot-wire-head > :last-child {
+  grid-column: 3;
+}
+
+.pilot-wire-head {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.pilot-wiring {
+  grid-template-rows: repeat(5, minmax(51px, 1fr));
+  align-items: stretch;
+}
+
+.pilot-port {
+  position: relative;
+  grid-row: var(--row);
+  font-size: .875rem;
+  width: 100%;
+}
+
+.pilot-source {
+  grid-column: 1;
+  border-inline-start: 4px solid var(--cable);
+}
+
+.pilot-source:not(:disabled),
+.pilot-coin:not(:disabled) {
+  cursor: grab;
+  touch-action: none;
+}
+
+.pilot-source.pilot-dragging, .pilot-coin.pilot-dragging {
+  cursor: grabbing;
+  background: var(--game-green);
+}
+
+.pilot-target {
+  grid-column: 3;
+}
+
+.pilot-port:disabled {
+  background: var(--game-green);
+}
+
+.pilot-port::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translateY(-50%);
+  background: #d2e3db;
+  border: 1px solid #56786a;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.pilot-source::after {
+  inset-inline-end: -5px;
+  background: var(--cable);
+}
+
+.pilot-target::after {
+  inset-inline-start: -5px;
+}
+
+.pilot-target:disabled::after {
+  background: #4b8c76;
+}
+
+.pilot-wire-lines {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: block;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pilot-wire-lines path {
+  stroke: var(--cable);
+  fill: none;
+  stroke-width: 4px;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.pilot-floating-wire, .pilot-floating-coin {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.pilot-floating-wire {
+  height: 4px;
+  background: var(--cable);
+  border-radius: 5px;
+  box-shadow: 0 1px 5px #18342f4a;
+  transform-origin: left center;
+}
+
+.pilot-floating-coin {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  padding: 5px;
+  border: 1px solid #a68b43;
+  border-radius: 50%;
+  color: #57421d;
+  background: #f8dc82;
+  box-shadow: 0 2px 6px #18342f55;
+}
+
+.pilot-budget-reserve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--game-cream);
+  border: 1px solid var(--game-cream-line);
+  border-radius: 11px;
+  color: #594522;
+}
+
+.pilot-coin {
+  background: #fff9e8;
+}
+
+.pilot-jars {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.pilot-jar {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 7px;
+  background: #f7faf6;
+  border: 1px solid var(--game-line);
+  border-radius: 11px;
+}
+
+.pilot-jar.is-ready {
+  background: var(--game-green);
+}
+
+.pilot-jar-deposit {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  padding-inline: 5px;
+}
+
+.pilot-jar-deposit strong,
+.pilot-jar-deposit small {
+  display: block;
+}
+
+.pilot-jar-deposit small {
+  margin-top: 2px;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.pilot-jar-deposit b {
+  margin-inline-start: auto;
+}
+
+.pilot-jar > progress {
+  width: 100%;
+}
+
+.pilot-coin-return {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--game-line);
+  border-radius: 8px;
+  background: white;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.pilot-coin-return:disabled {
+  opacity: .48;
+}
+
+.pilot-coin-return:hover:not(:disabled) {
+  background: var(--game-green);
+}
+
+.pilot-yard-icons span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #fff9df;
+  border: 1px solid #6d8d77;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #18342f55;
+  color: var(--game-dark);
+  transform: translate(-50%, -50%);
+}
+
+.pilot-yard-lights {top: 54%; left: 67%}
+.pilot-yard-bench {top: 72%; left: 73%}
+.pilot-yard-garden {top: 62%; left: 43%}
+
+.pilot-speech {
+  background: var(--game-cream);
+  border-color: var(--game-cream-line);
+}
+
+.pilot-speech strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #5e4d32;
+  font-size: .84rem;
+}
+
+.pilot-replies {
+  display: grid;
+  gap: 8px;
+}
+
+@media (max-width: 810px) {
+  .pilot-game-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pilot-building-preview {
+    max-height: 245px;
+  }
+  .pilot-building-preview > svg {
+    height: min(245px, 51vw);
+    width: 100%;
+    background: #153b37;
+  }
+}
+
+@media (max-width: 510px) {
+  .pilot-house-pin {
+    width: 40px;
+    height: 40px;
+  }
+  .pilot-jars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pilot-jar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .35fr) auto;
+  }
+  .pilot-jar-deposit {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 365px) {
+  .pilot-port {
+    padding-inline: 5px;
+    gap: 5px;
+    font-size: .79rem;
+  }
+}
+
+.pilot-house-game {grid-template-areas:"house task" "index task"}
+.pilot-house-game .pilot-house-art {grid-area:house}
+.pilot-house-work {grid-area:task}
+.pilot-house-index {grid-area:index}
+.pilot-house-index summary {min-height:44px;padding:8px 0;cursor:pointer;font-weight:650}
+@media (max-width:810px) {
+  .pilot-house-game {grid-template-areas:"house" "task" "index";gap:12px}
+  .pilot-house-game .pilot-house-art {width:min(100%,292px);margin-inline:auto}
+  .pilot-network-game>.pilot-game-side:nth-child(2) {grid-row:1}
+}

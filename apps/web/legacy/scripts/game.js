@@ -7,10 +7,10 @@ const START_STATS = [30,35,28,32];
 const BUDGET_LIMIT = 900;
 const BUDGET_GOALS = {safety:75, comfort:60};
 const improvements = [
-  {id:'bench', title:'Скамейка у площадки', cost:15, icon:'bench', detail:'Место, где можно отдохнуть во дворе.', gains:[7,0,0,0], spot:[62,67.6]},
-  {id:'lights', title:'Фонари вдоль дорожки', cost:30, icon:'sun', detail:'Освещают путь от площадки к дому.', gains:[0,8,0,4], spot:[34,73.1]},
-  {id:'garden', title:'Клумбы во дворе', cost:35, icon:'tree', detail:'Цветы и зелень вокруг детской площадки.', gains:[6,0,0,0], spot:[54,68]},
-  {id:'sorting', title:'Контейнеры для сортировки', cost:45, icon:'leaf', detail:'Отдельные ёмкости для бумаги, пластика и стекла.', gains:[0,0,10,5], spot:[94,91]}
+  {id:'bench', title:'Скамейка у площадки', cost:15, icon:'bench', detail:'Место, где можно отдохнуть во дворе.', gains:[7,0,0,0], spot:[56,59]},
+  {id:'lights', title:'Фонари вдоль дорожки', cost:30, icon:'sun', detail:'Освещают путь от площадки к дому.', gains:[0,8,0,4], spot:[52,57]},
+  {id:'garden', title:'Клумбы во дворе', cost:35, icon:'tree', detail:'Цветы и зелень вокруг детской площадки.', gains:[6,0,0,0], spot:[61,63]},
+  {id:'sorting', title:'Контейнеры для сортировки', cost:45, icon:'leaf', detail:'Отдельные ёмкости для бумаги, пластика и стекла.', gains:[0,0,10,5], spot:[64,66]}
 ];
 const COUNT = [7,5,8,6,8,4,6,12];
 const newRuns = () => [
@@ -77,7 +77,7 @@ function score(data=Base.state) {
   return {xp,coins,stats,level,rank:Lesson.ranks[level-1]};
 }
 function isOpen(index){
-  return Base.teacher || index===0 || Base.state.completed.includes(index-1) || Base.state.completed.includes(index);
+  return Base.teacher || [0,1,5,6].includes(index) || Base.state.completed.includes(index-1) || Base.state.completed.includes(index);
 }
 function upcoming(){
   const data=Base.state, saved=data.current;

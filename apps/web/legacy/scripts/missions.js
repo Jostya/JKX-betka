@@ -123,15 +123,43 @@ function examGame(run){
     }).join('')+'</div></div>';
 }
 function missionScreen(){
-  const i=page.mission, row=Lesson.rewards[i], run=Base.state.runs[i], n=doneCount(i), max=COUNT[i];
-  const complete=n===max&&(i!==5||run.accepted);
-  return back(Base.teacher?'teacher':'theory',Base.teacher?'К теории для класса':'К теории')+
-    '<header class="mission-top"><div><div class="eyebrow">'+icon(row[2],16)+' Урок 1 · Тема '+(i+1)+' из '+TOTAL+'</div><h1 data-focus="heading" tabindex="-1">'+e(row[0])+'</h1><p>'+e(row[1])+'</p></div><div class="progress-box"><div><span>Задания</span><strong id="mission-progress-text">'+n+' / '+max+'</strong></div>'+bar(n,max,'Прогресс миссии')+'</div></header>'+
-    (Base.teacher?'<div class="teacher-note"><b>Для класса.</b> '+e(Lesson.lessons[i][3])+' <button type="button" class="text-btn" data-action="reveal" aria-pressed="'+page.reveal+'">'+(page.reveal?'Скрыть ответ':'Показать ответ')+'</button></div>':studyStages(1))+
-    [houseGame,networkGame,rolesGame,dispatchBoard,recyclingBoard,budgetBoard,neighborBoard,examGame][i](run)+
-    (complete?'<div class="completion celebrate"><div class="row">'+marker('award',20)+'<div><h3 data-focus="mission-result" tabindex="-1">'+e(Base.teacher?'Задание класса завершено':'Миссия выполнена')+'</h3><p>'+e(Base.teacher?row[3]:row[3]+' · '+row[4]+' XP · '+row[5]+' монет')+'</p></div></div>'+
-      (i===TOTAL-1?action('go',Base.teacher?'К плану урока':'Получить сертификат','','award',Base.teacher?'teacher':'certificate'):action(Base.teacher?'teacher-topic':'mission','Следующая миссия','','arrow',i+1))+
-      (!Base.teacher&&score().coins>=15?action('go','Потратить монеты','secondary','coins','shop'):'')+'</div>':'')+
+  const index=page.mission, row=Lesson.rewards[index], run=Base.state.runs[index];
+  const pilot=Base.teacher?null:pilotMissions[index];
+  const pilotOrder=Object.keys(pilotMissions).map(Number);
+  const position=pilotOrder.indexOf(index);
+  const complete=doneCount(index)===COUNT[index]&&(index!==5||run.accepted);
+  let progress=doneCount(index), total=COUNT[index];
+  if(pilot&&index===5){
+    total=pilotJars.length;
+    progress=complete?total:pilotJars.filter(item=>run.amount[item.slot]>=item.target).length;
+  }
+  if(pilot&&index===6){
+    total=pilotTalkScenes.length;
+    progress=pilotTalkStep(run);
+  }
+  const inProgress=progress>0||page.advance||(index===5&&run.amount.some(Boolean))||(index===6&&Number.isInteger(run.pilotAnswer));
+  const next=pilot?pilotOrder[position+1]:index+1;
+  const nextAction=pilot&&next===undefined?action('go','К миссиям','','arrow','lessons'):
+    index===TOTAL-1?action('go',Base.teacher?'К плану урока':'Получить сертификат','','award',Base.teacher?'teacher':'certificate'):
+    action(Base.teacher?'teacher-topic':'mission','Следующая миссия','','arrow',next);
+  const title=pilot?.title??row[0], description=pilot?.summary??row[1];
+  const progressName=pilot&&index===5?'Копилки':pilot&&index===6?'Шаги':pilot&&index===0?'Объекты':pilot&&index===1?'Подключения':'Задания';
+  const originalGame=[houseGame,networkGame,rolesGame,dispatchBoard,recyclingBoard,budgetBoard,neighborBoard,examGame][index];
+  const game=(pilot&&({0:pilotHouseGame,1:pilotNetworkGame,5:pilotBudgetGame,6:pilotTalkGame})[index])||originalGame;
+  return (pilot?back('lessons','Миссии'):back(Base.teacher?'teacher':'theory',Base.teacher?'К теории для класса':'К теории'))+
+    '<header class="mission-top'+(pilot?' pilot-mission-top':'')+'"><div>'+
+    (pilot?'':'<div class="eyebrow">'+icon(row[2],16)+' Урок 1 · Тема '+(index+1)+' из '+TOTAL+'</div>')+
+    '<h1 data-focus="heading" tabindex="-1">'+e(title)+'</h1><p>'+e(description)+'</p></div>'+
+    '<div class="progress-box"><div><span>'+progressName+'</span><strong id="mission-progress-text">'+progress+' / '+total+'</strong></div>'+
+    bar(progress,total,'Прогресс миссии')+'</div></header>'+
+    (Base.teacher?'<div class="teacher-note"><b>Для класса.</b> '+e(Lesson.lessons[index][3])+
+      ' <button type="button" class="text-btn" data-action="reveal" aria-pressed="'+page.reveal+'">'+(page.reveal?'Скрыть ответ':'Показать ответ')+'</button></div>':
+      pilot?'<div class="pilot-mission-tools">'+(page.authoredOrigin?action('authored-return','К своему уроку','secondary','book'):action('theory-open','К уроку','secondary','book',index))+'</div>':studyStages(1))+
+    game(run)+
+    (complete?'<div class="completion celebrate"><div class="row">'+marker('award',20)+'<div><h3 data-focus="mission-result" tabindex="-1">'+
+      e(Base.teacher?'Задание класса завершено':'Миссия выполнена')+'</h3><p>'+
+      e(Base.teacher?row[3]:row[3]+' · '+row[4]+' XP · '+row[5]+' монет')+'</p></div></div>'+
+      nextAction+(!Base.teacher&&score().coins>=15?action('go','Потратить монеты','secondary','coins','shop'):'')+'</div>':'')+
     '<div class="mission-nav">'+(Base.teacher?action('go','План урока','secondary','book','teacher'):action('go','В район','secondary','map','home'))+
-      action('retry',complete?'Пройти заново':'Начать миссию заново','secondary','redo',i,n===0&&!page.advance)+'</div>';
+    action('retry',complete?'Пройти заново':'Начать миссию заново','secondary','redo',index,!inProgress)+'</div>';
 }

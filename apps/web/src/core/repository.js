@@ -1,12 +1,20 @@
 import { openStep, recordCorrect } from './lesson.js';
 
 const database = new Promise((resolve, reject) => {
-  const request = indexedDB.open('shkola-zhkh', 1);
-  request.onupgradeneeded = () => {
-    request.result.createObjectStore('lessons', { keyPath: 'id' });
-    request.result.createObjectStore('progress');
+  const request = indexedDB.open('shkola-zhkh', 2);
+  request.onupgradeneeded = event => {
+    const db = request.result;
+    if (event.oldVersion < 1) {
+      db.createObjectStore('lessons', { keyPath: 'id' });
+      db.createObjectStore('progress');
+    }
+    if (event.oldVersion < 2) db.createObjectStore('submissions');
   };
-  request.onsuccess = () => resolve(request.result);
+  request.onsuccess = () => {
+    const db = request.result;
+    db.onversionchange = () => db.close();
+    resolve(db);
+  };
   request.onerror = () => reject(request.error);
   request.onblocked = () => reject(new Error('Закройте другие вкладки школы и обновите страницу.'));
 });
@@ -29,12 +37,27 @@ export function listLessons() {
   });
 }
 
-export function listProgress() {
-  return transaction(['progress'], 'readonly', (tx, finish) => {
-    const store = tx.objectStore('progress');
+function listRecords(name) {
+  return transaction([name], 'readonly', (tx, finish) => {
+    const store = tx.objectStore(name);
     const keys = store.getAllKeys();
     const values = store.getAll();
     values.onsuccess = () => finish(Object.fromEntries(keys.result.map((key, i) => [key, values.result[i]])));
+  });
+}
+
+export const listProgress = () => listRecords('progress');
+export const listSubmissions = () => listRecords('submissions');
+
+export function saveSubmission(id, text, file) {
+  return transaction(['lessons', 'submissions'], 'readwrite', (tx, finish) => {
+    const lesson = tx.objectStore('lessons').get(id);
+    lesson.onsuccess = () => {
+      if (lesson.result?.status !== 'published' || lesson.result.assignmentType !== 'open') return;
+      const response = { text, file, submittedAt: Date.now() };
+      tx.objectStore('submissions').put(response, id);
+      finish(response);
+    };
   });
 }
 

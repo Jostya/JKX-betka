@@ -1,6 +1,7 @@
 "use strict";
 
 const paths = {
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>' ,
   map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15M15 6v15"/>',
   book:'<path d="M4 19a2 2 0 0 1 2-2h14M6 3h14v19H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 5h8m-8 4h6"/>',
   glossary:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m4-12h4m-4 4h4"/>',
@@ -42,8 +43,8 @@ const paths = {
 const icon = (id, size=20) => '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||paths.star)+'</svg>';
 const artRoot = new URL('../assets/', document.currentScript.src);
 const sceneSources = Object.fromEntries(Object.entries({
-  district: 'district-clay.webp',
-  cutaway: 'house-clay.webp',
+  district: 'pilot-map.webp',
+  cutaway: 'pilot-house.webp',
   mascot: 'mascot.jpg',
   neighbors: 'neighbors.jpg',
   recycling: 'recycling.jpg'

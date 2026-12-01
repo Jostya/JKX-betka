@@ -1,5 +1,7 @@
 export const REWARD_XP = 30;
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
+export const MAX_RESPONSE_CHARS = 3000;
+export const responseFileTypes = ['.pdf', '.docx', '.pptx', '.txt', '.jpg', '.jpeg', '.png', '.webp'];
 export const limits = { title: 100, summary: 240, theory: 6000, question: 300, option: 160, explanation: 400 };
 export const themes = ['house', 'services', 'neighbors'];
 
@@ -13,10 +15,13 @@ export function validateLesson(lesson) {
     return 'Укажите длительность от 1 до 45 минут.';
   }
   if (!themes.includes(lesson.theme)) return 'Выберите тему урока.';
-  if (lesson.questions.length < 1 || lesson.questions.length > 5) {
+  if (lesson.assignmentType === 'open') {
+    fields.push([lesson.assignment ?? '', 'Открытое задание', limits.theory]);
+  } else if (lesson.questions.length < 1 || lesson.questions.length > 5) {
     return 'Добавьте от одного до пяти вопросов.';
   }
-  for (const [index, question] of lesson.questions.entries()) {
+  const questions = lesson.assignmentType === 'open' ? [] : lesson.questions;
+  for (const [index, question] of questions.entries()) {
     const label = 'Вопрос ' + (index + 1);
     fields.push([question.prompt, label, limits.question], [question.explanation, 'Объяснение к вопросу ' + (index + 1), limits.explanation]);
     const validAnswer = question.kind === 'checklist'
@@ -46,6 +51,28 @@ export async function validatePdf(file) {
   if (await file.slice(0, 5).text() !== '%PDF-') {
     throw new Error('Файл не удалось распознать как PDF.');
   }
+}
+
+export async function validateAttachment(file) {
+  const name = file.name.toLowerCase();
+  if (file.size > MAX_PDF_BYTES || !/\.(pdf|pptx)$/.test(name)) {
+    throw new Error('Выберите PDF или PPTX размером до 10 МБ.');
+  }
+  if (name.endsWith('.pdf')) return validatePdf(file);
+  const bytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  if (bytes[0] !== 80 || bytes[1] !== 75 || bytes[2] !== 3 || bytes[3] !== 4
+    || !(await file.text()).includes('ppt/presentation.xml')) {
+    throw new Error('Файл не удалось распознать как презентацию PPTX.');
+  }
+}
+
+export function validateResponse(text, file) {
+  if (!text && !file) return 'Напиши ответ или приложи файл.';
+  if (text.length > MAX_RESPONSE_CHARS) return 'Сократи ответ до 3000 знаков.';
+  if (file && (file.size === 0 || file.size > MAX_PDF_BYTES || !responseFileTypes.some(ext => file.name.toLowerCase().endsWith(ext)))) {
+    return 'Приложи PDF, документ Office, TXT или изображение размером до 10 МБ.';
+  }
+  return '';
 }
 
 export function isCorrect(question, answer) {

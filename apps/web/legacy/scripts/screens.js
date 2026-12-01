@@ -105,7 +105,7 @@ function certificateScreen(){
 }
 function teacherScreen(){
   const i=page.slide, row=Lesson.lessons[i], note=studyNotes[i];
-  return pageHead('Кабинет учителя','Покажите тему классу или опубликуйте свой урок в разделе «Теория».')+
+  return pageHead('Кабинет учителя','Покажите тему классу или опубликуйте свой урок в разделе «Уроки».')+
     (window.DistrictStudio?.teacherList() ?? '')+
     '<div class="teacher-layout"><nav aria-label="Темы урока">'+Lesson.lessons.map(([topic],j)=>'<button type="button" data-action="slide" data-value="'+j+'" aria-pressed="'+(j===i)+'" class="tab-btn">'+(j+1)+'. '+e(topic)+'</button>').join('')+'</nav>'+
     '<div class="stack"><article class="teacher-slide"><div class="eyebrow">Урок 1 · Тема '+(i+1)+' из '+TOTAL+'</div><h2>'+e(note.title)+'</h2><p>'+e(note.summary)+'</p>'+theoryIdeas(note)+workedExample(note)+'</article>'+

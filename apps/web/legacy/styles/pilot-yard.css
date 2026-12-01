@@ -1,0 +1,361 @@
+/* The courtyard uses one background for both states. Only installed objects are layered in. */
+.pilot-yard-page,
+.pilot-profile {
+  --yard-accent: var(--pilot-accent, #a94329);
+  --yard-peach: var(--pilot-peach, #f7e2d4);
+  --yard-paper: #fffaf5;
+  --yard-border: #ecd7c9;
+  width: min(100%, 1120px);
+  margin: 0 auto;
+}
+
+.pilot-yard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: clamp(18px, 3vw, 32px);
+}
+
+.pilot-yard-header h1 {
+  font-size: clamp(2.15rem, 5vw, 4rem);
+  letter-spacing: -.065em;
+}
+
+.pilot-yard-header p:not(.pilot-yard-balance) {
+  max-width: 62ch;
+  margin-top: 7px;
+  color: var(--muted);
+}
+
+.pilot-yard-balance {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1px solid #d6aa8d;
+  border-radius: 999px;
+  background: #fff0dc;
+  color: #693e22;
+  font-variant-numeric: tabular-nums;
+}
+
+.pilot-yard-balance svg,
+.pilot-yard-price svg { color: #995124; }
+
+.pilot-yard-overview h2,
+.pilot-yard-catalog h2 { margin-bottom: 12px; }
+
+.pilot-yard-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  gap: 3px;
+  border: 1px solid var(--yard-border);
+  border-radius: 20px;
+  background: var(--yard-paper);
+}
+
+.pilot-yard-empty-scene {
+  overflow: hidden;
+  max-width: 790px;
+  border: 1px solid var(--yard-border);
+  border-radius: 20px;
+}
+
+.pilot-yard-figure {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+.pilot-yard-figure figcaption {
+  position: absolute;
+  top: clamp(7px, 1.5vw, 14px);
+  left: clamp(7px, 1.5vw, 14px);
+  padding: 4px 11px;
+  border: 1px solid #e4d1bf;
+  border-radius: 999px;
+  background: #fff8eb;
+  color: #443126;
+  font-size: clamp(.78rem, 2vw, .98rem);
+  font-weight: 780;
+  line-height: 1.3;
+}
+
+.pilot-yard-compare .pilot-yard-figure:last-child figcaption {
+  border-color: #dbb883;
+  background: #ffdd9b;
+}
+
+.pilot-yard-scene {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #dbdfb8;
+}
+
+.pilot-yard-background,
+.pilot-yard-object {
+  display: block;
+  position: absolute;
+}
+
+.pilot-yard-background {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pilot-yard-object {
+  z-index: 1;
+  left: var(--object-x);
+  top: var(--object-y);
+  width: var(--object-size);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px #312c2559);
+}
+
+.pilot-yard-object svg,
+.pilot-yard-product svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pilot-yard-object[data-yard-object="bench"] {
+  --object-x: 60%;
+  --object-y: 55%;
+  --object-size: 28%;
+  z-index: 3;
+}
+
+.pilot-yard-object[data-yard-object="lights"] {
+  --object-x: 64%;
+  --object-y: 23%;
+  --object-size: 36%;
+}
+
+.pilot-yard-object[data-yard-object="garden"] {
+  --object-x: 73%;
+  --object-y: 72%;
+  --object-size: 25%;
+  z-index: 3;
+}
+
+.pilot-yard-object[data-yard-object="sorting"] {
+  --object-x: 49%;
+  --object-y: 43.5%;
+  --object-size: 19%;
+  z-index: 2;
+}
+
+.pilot-yard-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 13px 15px;
+  margin-top: 12px;
+  border: 1px solid #dfba9a;
+  border-radius: 12px;
+  background: #fff0d9;
+}
+
+.pilot-yard-result .btn,
+.pilot-yard-card-actions .btn { min-height: 44px; }
+
+.pilot-yard-intro {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.pilot-yard-jump {
+  margin-top: 10px;
+  min-height: 44px;
+}
+
+.pilot-yard-catalog {
+  margin-top: clamp(22px, 4vw, 34px);
+  scroll-margin-top: 20px;
+}
+
+.pilot-yard-grid,
+.pilot-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pilot-yard-card {
+  display: grid;
+  grid-template-columns: clamp(62px, 9vw, 106px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 16px);
+  border: 1px solid var(--yard-border);
+  border-radius: 16px;
+  background: var(--yard-paper);
+}
+
+.pilot-yard-product {
+  aspect-ratio: 1;
+  display: grid;
+  align-items: center;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--yard-peach);
+}
+
+.pilot-yard-product[data-yard-product="lights"] { background: #f7e6bd; }
+.pilot-yard-product[data-yard-product="garden"] { background: #ecebce; }
+.pilot-yard-product[data-yard-product="sorting"] { background: #e4ece6; }
+
+.pilot-yard-card-copy { min-width: 0; }
+.pilot-yard-card-copy p { margin-top: 5px; color: var(--muted); font-size: .88rem; }
+.pilot-yard-card-copy .pilot-yard-effect { color: #854629; font-size: .8rem; font-weight: 650; }
+
+.pilot-yard-card-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--yard-border);
+}
+
+.pilot-yard-price,
+.pilot-yard-owned {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .89rem;
+  font-weight: 760;
+}
+
+.pilot-yard-owned { color: #2f633a; }
+.pilot-yard-shortage { margin-top: 3px; color: var(--muted); font-size: .8rem; }
+
+.pilot-profile-teacher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--yard-border);
+  border-radius: 9px;
+  background: var(--yard-paper);
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.pilot-profile-teacher:hover { background: var(--yard-peach); color: var(--ink); }
+
+.pilot-profile-summary,
+.pilot-profile-panel,
+.pilot-profile-settings {
+  padding: clamp(14px, 2.4vw, 22px);
+  border: 1px solid var(--yard-border);
+  border-radius: 16px;
+  background: var(--yard-paper);
+}
+
+.pilot-profile-summary {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+  background: var(--yard-peach);
+}
+
+.pilot-profile-summary > .marker-icon {
+  width: 46px;
+  height: 46px;
+  background: #fff2d6;
+  color: #804926;
+}
+
+.pilot-profile-summary h2 { margin-bottom: 3px; }
+.pilot-profile-summary p { color: var(--muted); font-size: .87rem; }
+
+.pilot-profile-summary dl,
+.pilot-profile-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.pilot-profile-summary dl > div {
+  min-width: 85px;
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--yard-border);
+  border-radius: 9px;
+  background: var(--yard-paper);
+}
+
+.pilot-profile-summary dt { color: var(--muted); font-size: .75rem; }
+.pilot-profile-summary dd { margin: 2px 0 0; font-size: 1rem; font-weight: 780; }
+.pilot-profile-controls .btn { min-height: 44px; }
+
+.pilot-profile-grid { align-items: start; margin-top: 13px; }
+.pilot-profile-panel > h2 { margin-bottom: 8px; }
+.pilot-profile-panel > p { color: var(--muted); margin-bottom: 8px; }
+
+.pilot-profile-medals,
+.pilot-profile-history {
+  display: grid;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pilot-profile-medals li,
+.pilot-profile-history li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.pilot-profile-medals li + li,
+.pilot-profile-history li + li { border-top: 1px solid var(--yard-border); }
+.pilot-profile-medals .marker-icon { background: #fae7bc; color: #784b27; }
+.pilot-profile-history svg { color: var(--yard-accent); }
+.pilot-profile-medals p,
+.pilot-profile-history p { color: var(--muted); font-size: .84rem; }
+
+.pilot-profile-settings { margin-top: 13px; }
+.pilot-profile-settings > summary { min-height: 32px; cursor: pointer; font-weight: 760; }
+.pilot-profile-settings p { margin: 0 0 10px; color: var(--muted); }
+.pilot-profile-settings .btn { min-height: 44px; }
+
+@media (max-width: 660px) {
+  .pilot-yard-grid,
+  .pilot-profile-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .pilot-yard-header { margin-bottom: 15px; }
+  .pilot-yard-compare { border-radius: 11px; }
+  .pilot-yard-empty-scene { border-radius: 13px; }
+  .pilot-yard-figure figcaption { padding: 3px 7px; }
+}
+
+@media (max-width: 360px) {
+  .pilot-profile-summary dl > div { min-width: 72px; }
+  .pilot-profile-summary dd { font-size: .87rem; }
+}

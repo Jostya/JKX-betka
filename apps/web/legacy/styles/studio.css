@@ -7,6 +7,45 @@
 .studio-list li { padding: 12px 0; border-top: 1px solid var(--line); }
 .studio-list h3 { overflow-wrap: anywhere; }
 .studio-list p, .studio-list-panel > p:not(.studio-notice) { margin: 4px 0 0; color: var(--muted); }
+.studio-local { color: #475b70; font-size: .9rem; }
+.library-lesson-status { display: block; color: #375a78; font-size: .8rem; }
+.studio-lesson-lead { color: #40576d; font-weight: 580; }
+.studio-lesson-body { display: grid; gap: 10px; margin: 16px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.studio-linked-mission { margin: 14px 0; }
+.studio-preview > h1 { margin-top: 16px; }
+.studio-preview .library-materials {
+  --reader-border: var(--line); --reader-ink: var(--ink); --reader-selection: var(--mint);
+  max-width: 430px;
+}
+.studio-assignment, .studio-response {
+  padding: clamp(13px, 2vw, 21px);
+  margin: 16px 0;
+  border: 1px solid #d6dde4;
+  border-radius: 12px;
+  background: #f7f9fc;
+  min-width: 0;
+}
+.studio-assignment h2, .studio-response h2 { margin-bottom: 8px; }
+.studio-response .btn { margin-top: 8px; max-width: 100%; overflow-wrap: anywhere; }
+.studio-response-text { white-space: pre-line; overflow-wrap: anywhere; }
+.studio-assignment form { display: grid; gap: 10px; margin-top: 14px; }
+.studio-assignment form label { display: grid; gap: 5px; font-size: .93rem; font-weight: 650; }
+.studio-assignment textarea, .studio-assignment input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #8296ab;
+  border-radius: 8px;
+  font: inherit;
+  color: #122840;
+  background: #fff;
+}
+.studio-assignment textarea { resize: vertical; }
+.studio-assignment .studio-checkbox { display: flex; align-items: center; min-height: 44px; }
+.studio-assignment-status { font-weight: 650; color: #264e6e; }
+.studio-assignment-status:empty { display: none; }
+.studio-assignment button[type="submit"] { justify-self: start; }
 
 .district-studio { max-width: 860px; }
 .district-studio .page-heading { margin: 12px 0 20px; }

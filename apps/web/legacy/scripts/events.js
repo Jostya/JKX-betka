@@ -5,7 +5,7 @@ const modal=document.getElementById('modal');
 const toastNode=document.getElementById('toast');
 let toastTimer=0;
 let modalTrigger=null;
-const screens={home:districtHome,map:mapScreen,lessons:lessonsScreen,library:libraryScreen,theory:theoryScreen,mission:missionScreen,shop:shopScreen,gloss:glossaryScreen,awards:awardsScreen,profile:profileScreen,stats:statsScreen,certificate:certificateScreen,teacher:teacherScreen,authored:()=>window.DistrictStudio?.screen() ?? pageHead('Урок', 'Открываем материал…')};
+const screens={home:districtHome,map:districtHome,lessons:pilotMissionIndex,library:libraryScreen,theory:theoryScreen,mission:missionScreen,shop:pilotYardScreen,gloss:glossaryScreen,awards:pilotProfileScreen,profile:pilotProfileScreen,stats:statsScreen,certificate:certificateScreen,teacher:teacherScreen,authored:()=>window.DistrictStudio?.screen() ?? pageHead('Урок', 'Открываем материал…')};
 let renderedView='';
 let pointerNavigation=false;
 let restoringRoute=false;
@@ -24,10 +24,8 @@ function render(focus=null,scroll=false,placeholder=null){
   }
   renderedView=view;
   document.body.classList.toggle('teacher-project',page.project);
-  root.innerHTML=sidebar()+
-    (page.menu?'<button type="button" class="menu-shade" data-action="menu" aria-label="Закрыть меню" tabindex="-1"></button>':'')+
-    '<div class="app-body">'+topbar()+'<main class="content" id="content" tabindex="-1"'+
-    (sectionEnter?' data-section-enter':'')+'>'+screens[page.screen]()+'</main></div>'+mobileTabs();
+  root.innerHTML=pilotHeader()+'<div class="app-body"><main class="content" id="content" tabindex="-1"'+
+    (sectionEnter?' data-section-enter':'')+'>'+screens[page.screen]()+'</main></div>';
   if(scroll)window.scrollTo(0,0);
   const target=focus?root.querySelector('[data-focus="'+focus+'"]'):null;
   const controls=oldAction?Array.from(root.querySelectorAll('[data-action]')).filter(node=>node.dataset.action===oldAction&&node.dataset.value===oldValue):[];
@@ -69,15 +67,16 @@ function openTheory(index, fromLibrary=true){
   page.screen='theory';
   render('heading',true);
 }
-function openMission(index){
+function openMission(index, trigger){
   if(!validMission(index)||!isOpen(index))return;
   page.mission=index;
   page.fromLibrary=false;
+  page.authoredOrigin=trigger?.dataset.authoredOrigin || null;
   const data=Base.state;
   data.current=index;
   data.began=true;
   Base.save();
-  if(Base.teacher||data.studied.includes(index)){
+  if(Base.teacher||Object.hasOwn(pilotMissions,index)||data.studied.includes(index)){
     enterPractice();
     return;
   }
@@ -90,6 +89,7 @@ function enterPractice(){
   data.began=true;
   clearTurn();
   page.menu=false;
+  page.fromLibrary=false;
   page.screen='mission';
   const first=!Base.teacher&&index===0&&!data.studied.includes(index);
   if(!Base.teacher&&!data.studied.includes(index))data.studied.push(index);
@@ -282,24 +282,52 @@ const missionActions={
     const heading=root.querySelector('.activity h2');
     if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
   },
-  'quiz-skip'(run){missionActions['quiz-answer'](run,-1);}
+  'quiz-skip'(run){missionActions['quiz-answer'](run,-1);},
+  ...pilotMissionActions,
 };
 const commonActions={
   'go':go, 'mission':openMission, 'practice':enterPractice, 'place':showPlace, 'close':closeModal,
   'theory-open'(index){openTheory(index,true);},
+  'pilot-place'(index){
+    if(!Lesson.places[index])return;
+    page.place=index;
+    page.screen='home';
+    render(null,true);
+    const heading=root.querySelector('[data-focus="selected-place"]');
+    heading?.focus({preventScroll:true});
+    heading?.closest('.pilot-location')?.scrollIntoView({block:'nearest'});
+  },
+  'pilot-mission-list'(){
+    root.querySelector('#location-missions')?.focus({preventScroll:true});
+    root.querySelector('#location-missions')?.scrollIntoView({block:'start'});
+  },
+  'authored-return'(){
+    const id=page.authoredOrigin;
+    page.authoredOrigin=null;
+    if(id)window.DistrictStudio?.open(id);
+    if(page.screen!=='authored')go('library');
+  },
+  'notifications'(_,trigger){
+    const earned=Base.pupil.completed.slice(-3).reverse().map(index=>Lesson.rewards[index]);
+    const note=pilotPublishedNotice();
+    const rows=[...(note?[note]:[]),...earned.map(row=>'Награда «'+row[3]+'» · '+row[5]+' монет')];
+    showModal('Уведомления',rows.length?'<ul class="pilot-notices">'+rows.map(row=>'<li>'+e(row)+'</li>').join('')+'</ul>':'<p>Пока нет новых уведомлений.</p>',action('close','Закрыть','secondary'),'bell',trigger);
+  },
   'buy'(value){
     if(page.screen!=='shop'||Base.teacher)return;
     const item=improvements.find(candidate=>candidate.id===value);
     const data=Base.pupil;
     if(!item||data.purchases.includes(value)||score(data).coins<item.cost)return;
     data.purchases.push(value);
+    page.justBought=value;
     Base.save();
     render('upgrade-'+value);
     toast('Улучшение появилось на карте района.');
   },
   'view-upgrade'(value){
     if(!Base.pupil.purchases.includes(value))return;
-    go('map');
+    page.place=7;
+    go('home');
     const upgrade=root.querySelector('[data-focus="map-upgrade-'+value+'"]');
     upgrade?.focus({preventScroll:true});
     upgrade?.scrollIntoView({block:'center'});
@@ -421,15 +449,21 @@ function readRoute(){
     }
     return;
   }
-  const [route, step] = hash.startsWith('#/') ? hash.slice(2).split('/') : [];
-  const aliases={games:'lessons',progress:'awards',record:'awards',brief:'theory'};
+  const [route, step, origin] = hash.startsWith('#/') ? hash.slice(2).split('/') : [];
+  const aliases={games:'lessons',progress:'profile',record:'profile',rewards:'profile',brief:'theory'};
   const target=aliases[route] ?? Object.keys(districtRoutes).find(key=>districtRoutes[key]===route) ?? 'home';
   closeModal();
   clearTurn();
   page.menu=false;
   if(page.project&&target!=='teacher')void setProjection(false);
   Base.setMode(target==='teacher');
-  page.screen=target==='authored'?'library':target;
+  page.screen=target==='authored'?'library':target==='map'?'home':target;
+  if(page.screen==='home')page.place=step&&Lesson.places[Number(step)-1]?Number(step)-1:null;
+  if(target==='authored'&&step&&window.DistrictStudio){
+    window.DistrictStudio.open(step);
+    if(page.screen==='authored')return;
+  }
+  page.authoredOrigin=target==='mission'&&origin&&/^[a-z0-9-]+$/i.test(origin)?origin:null;
   if(target==='theory'||target==='mission'){
     const index=Number(step)-1;
     if(validMission(index)){

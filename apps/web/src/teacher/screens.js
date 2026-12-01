@@ -18,6 +18,7 @@ export const newDraft = () => ({
   status: 'draft',
   source: 'teacher',
   title: '', summary: '', minutes: 8, theory: '', theme: 'house', questions: [emptyQuestion()],
+  assignmentType: 'quiz', assignment: '', pilotMission: null,
 });
 
 export function teacherHome(lessons, progress, publishedTitle) {
@@ -49,10 +50,12 @@ function row(lesson, progress) {
 
 const themeNames = { house: 'Дом', services: 'Службы', neighbors: 'Соседи' };
 
-export function editor(lesson, message = '') {
+export function editor(lesson, message = '', missionOptions = []) {
+  const material = lesson.attachment ?? lesson.pdf;
+  const open = lesson.assignmentType === 'open';
   return `<div class="editor">
     <a class="back-link" href="#/teacher">К моим урокам</a>
-    ${heading(lesson.revision ? 'Редактировать урок' : 'Новый урок', 'Подготовьте короткую теорию и практику. PDF можно приложить как дополнительный материал.')}
+    ${heading(lesson.revision ? 'Редактировать урок' : 'Новый урок', 'Добавьте теорию, материал и задание. Урок появится в библиотеке после публикации.')}
     <form id="editor" novalidate>
       <section class="editor-panel"><h2>Материал урока</h2>
         <label>Название<input name="title" maxlength="${limits.title}" value="${escape(lesson.title)}" required></label>
@@ -62,11 +65,22 @@ export function editor(lesson, message = '') {
           <label>Длительность, мин<input name="minutes" type="number" min="1" max="45" value="${lesson.minutes || ''}" required></label>
         </div>
         <label>Теория<textarea name="theory" rows="6" maxlength="${limits.theory}" required>${escape(lesson.theory)}</textarea></label>
-        <label>Файл урока <span class="hint">PDF, до 10 МБ</span><input name="pdf" type="file" accept=".pdf,application/pdf"></label>
-        ${lesson.pdf ? `<label class="check-label"><input type="checkbox" name="removePdf"> Убрать файл «${escape(lesson.pdf.name)}»</label>` : ''}
+        <label>Файл урока <span class="hint">PDF или PPTX, до 10 МБ</span><input name="pdf" type="file" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"></label>
+        ${material ? `<label class="check-label"><input type="checkbox" name="removePdf"> Убрать файл «${escape(material.name)}»</label>` : ''}
+        ${missionOptions.length ? `<label>Связанная миссия<select name="pilotMission">
+          <option value="">Без миссии</option>
+          ${missionOptions.map(([index, label]) => `<option value="${index}" ${index === lesson.pilotMission ? 'selected' : ''}>${escape(label)}</option>`).join('')}
+        </select></label>` : ''}
       </section>
-      <section class="editor-panel"><h2>Миссия</h2><div id="questions">${lesson.questions.map(questionEditor).join('')}</div>
-        <button type="button" class="button secondary" data-action="add-question" ${lesson.questions.length === 5 ? 'disabled' : ''}>${icon('plus')} Добавить вопрос</button>
+      <section class="editor-panel"><h2>Задание</h2>
+        <label>Формат задания<select name="assignmentType"><option value="quiz" ${open ? '' : 'selected'}>Вопросы с вариантами</option><option value="open" ${open ? 'selected' : ''}>Открытое задание</option></select></label>
+        <div data-assignment="quiz" ${open ? 'hidden' : ''}>
+          <div id="questions">${lesson.questions.map(questionEditor).join('')}</div>
+          <button type="button" class="button secondary" data-action="add-question" ${lesson.questions.length === 5 ? 'disabled' : ''}>${icon('plus')} Добавить вопрос</button>
+        </div>
+        <div data-assignment="open" ${open ? '' : 'hidden'}>
+          <label>Условие задания<textarea name="assignment" rows="4" maxlength="${limits.theory}">${escape(lesson.assignment)}</textarea></label>
+        </div>
       </section>
       <p class="editor-feedback" id="editor-feedback" role="status" tabindex="-1">${escape(message)}</p>
       <div class="editor-actions">
@@ -98,6 +112,9 @@ export function readEditor(form, draft) {
     theme: value('theme'),
     minutes: Number(value('minutes')),
     theory: value('theory'),
+    assignmentType: value('assignmentType') === 'open' ? 'open' : 'quiz',
+    assignment: value('assignment'),
+    pilotMission: value('pilotMission') ? Number(value('pilotMission')) : null,
     questions: draft.questions.map((_, i) => ({
       prompt: value('prompt-' + i),
       options: [0, 1, 2].map(j => value('option-' + i + '-' + j)),
