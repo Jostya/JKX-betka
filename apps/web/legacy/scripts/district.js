@@ -7,23 +7,37 @@ const districtRoutes = {
 };
 
 const pilotMissions = {
-  0: { title: 'Осмотр дома', summary: 'Разберись, кому принадлежат лестница, лифт и другие части дома.', image: 'pilot-house.webp' },
-  1: { title: 'Подключи дом', summary: 'Соедини городские сети с приборами в доме.', image: 'pilot-water.webp' },
-  5: { title: 'Бюджет двора', summary: 'Распредели жетоны между светом, скамейками и зеленью.', image: 'pilot-yard.webp' },
+  0: { title: 'Осмотр дома', summary: 'Пройди от подвала до крыши и выясни, что в доме принадлежит всем.', image: 'house-common-core.webp' },
+  1: { title: 'Подключи дом', summary: 'Соедини городские сети с приборами в доме.', image: 'network-workshop.webp' },
+  3: { title: 'Смена диспетчера', summary: 'Оцени срочность обращения и передай заявку нужной службе.', image: 'dispatch.webp' },
+  4: { title: 'Чистый двор', summary: 'Собери отходы на площадке и разложи их по контейнерам.', image: 'sorting-station.webp' },
+  5: { title: 'Бюджет двора', summary: 'Реши, что оплатить из общей кассы, и узнай, как отреагируют жители.', image: 'yard-scenes/base.webp' },
   6: { title: 'Разговор во дворе', summary: 'Помоги соседям договориться о месте для велосипедов.', image: 'pilot-talk.webp' },
 };
 
 const pilotGroups = [
   { title: 'Мой дом', subtitle: 'Многоквартирный дом', place: 0, missions: [0, 1, 5] },
   { title: 'Наш двор', subtitle: 'Часть участка дома', place: 7, missions: [5, 6] },
+  { title: 'Диспетчерская', subtitle: 'Управляющая компания', place: 2, missions: [3] },
+  { title: 'Переработка', subtitle: 'Контейнерная площадка', place: 8, missions: [4] },
 ];
 
-const pilotNoticeKey='school-zhkh-latest-lesson';
-function announcePilotLesson(title) {
-  try { localStorage.setItem(pilotNoticeKey,'Опубликован урок «'+title+'»'); } catch { }
-}
-function pilotPublishedNotice() {
-  try { return localStorage.getItem(pilotNoticeKey); } catch { return null; }
+const districtMapAreas = [
+  '263,299 317,211 599,195 613,231 613,339 428,340 427,370 392,372 353,461 272,462',
+  '770,214 840,211 896,213 925,247 985,258 994,315 766,321',
+  '23,260 49,236 106,237 110,224 154,224 156,233 196,233 187,338 27,342',
+  '32,155 26,130 72,53 218,46 246,64 246,148 226,164 43,167',
+  '298,143 305,60 327,32 472,30 487,53 496,149 303,153',
+  '521,152 532,100 550,92 553,61 600,60 606,7 620,7 621,63 665,69 674,79 693,82 704,146',
+  '750,149 792,61 942,54 975,145 967,163 754,162',
+  '397,376 417,367 434,389 456,402 493,402 520,380 556,357 615,366 671,378 704,414 687,455 643,473 535,477 502,465 490,432 448,429 420,413',
+  '789,587 793,524 810,507 938,511 953,533 943,583',
+  '323,609 358,543 377,521 607,516 624,542 622,603 582,615 329,618',
+  '19,496 47,465 91,461 112,453 149,459 180,475 198,589 23,597',
+];
+
+function districtPlaceName(index) {
+  return index===7?'Наш двор':Lesson.places[index][0];
 }
 
 function routeHash() {
@@ -40,24 +54,28 @@ function routeHash() {
 
 function activeDistrictSection() {
   if (Base.teacher) return 'teacher';
-  if (['home','map','shop'].includes(page.screen)) return 'home';
+  if (['home','map'].includes(page.screen)) return 'home';
+  if (page.screen==='shop') return 'shop';
+  if (page.screen==='gloss') return 'gloss';
   if (['lessons','mission'].includes(page.screen)) return 'lessons';
-  if (['library','authored','theory','gloss'].includes(page.screen)) return 'library';
+  if (['library','authored','theory'].includes(page.screen)) return 'library';
   return 'profile';
 }
 
 function pilotHeader() {
   const section = activeDistrictSection();
-  const links = [['home','Мой район'],['lessons','Миссии'],['library','Уроки']];
+  const links = [['home','Мой район'],['lessons','Миссии'],['library','Уроки'],['shop','Мой двор'],['gloss','Словарь']];
+  const notices = Base.teacher ? 0 : unreadPupilNotices().length;
+  const profile = Base.pupil.profile;
   return `<header class="pilot-header"><div class="pilot-header-inner">
-    <button class="pilot-brand" type="button" data-action="go" data-value="${Base.teacher ? 'teacher' : 'home'}">Школа ЖКХ</button>
+    <button class="pilot-brand" type="button" data-action="go" data-value="${Base.teacher ? 'teacher' : 'home'}"><span class="pilot-brand-icon">${icon('building',21)}</span>Школа ЖКХ</button>
     ${Base.teacher
       ? '<nav class="pilot-nav" aria-label="Разделы"><button type="button" data-action="go" data-value="teacher" aria-current="page">Кабинет учителя</button></nav>'
       : `<nav class="pilot-nav" aria-label="Разделы">${links.map(([id,label]) => `<button type="button" data-action="go" data-value="${id}" ${section===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav>`}
     <div class="pilot-tools">
       ${Base.teacher ? action('mode','К ученику','secondary','profile') : `
-        <button class="pilot-icon" type="button" data-action="notifications" aria-label="Уведомления" title="Уведомления">${icon('bell',21)}</button>
-        <button class="pilot-icon pilot-avatar" type="button" data-action="go" data-value="profile" aria-label="Профиль" title="Профиль" ${section==='profile'?'aria-current="page"':''}>${icon('profile',20)}</button>`}
+        <button class="pilot-icon notice-toggle" type="button" data-action="notifications" aria-haspopup="dialog" aria-controls="notice-drawer" aria-label="${notices?'Уведомления, непрочитанных '+notices:'Уведомления'}" title="Уведомления">${icon('bell',21)}${notices?'<span class="notice-dot"></span>':''}</button>
+        <button class="pilot-icon pilot-avatar" type="button" data-action="go" data-value="profile" aria-label="Профиль" title="Профиль" ${section==='profile'?'aria-current="page"':''}>${icon(profile.name?profileAvatar(profile.avatar):'profile',20)}</button>`}
     </div></div></header>`;
 }
 
@@ -77,29 +95,64 @@ function pilotMissionGroup(group) {
     </div><div class="pilot-mission-grid ${group.missions.length===3?'has-feature':''}">${group.missions.map(pilotMissionCard).join('')}</div></section>`;
 }
 
-function districtHome() {
-  const selected = Number.isInteger(page.place) ? page.place : null;
-  const place = selected === null ? null : Lesson.places[selected];
+function districtMap(selected) {
+  return `<section class="pilot-map" aria-label="Карта района"><div class="pilot-map-picture">${Art.district()}
+    <svg class="district-zones" viewBox="0 0 1000 667" preserveAspectRatio="none" aria-label="Объекты на карте">
+    ${districtMapAreas.map((points,i)=>`<a href="#/district/${i+1}" class="district-zone${selected===i?' selected':selected===null&&i===0?' suggested':''}" data-map-zone data-action="pilot-place"
+      data-value="${i}" aria-label="${e(districtPlaceName(i))}"${selected===i?' aria-current="location"':''}><title>${e(districtPlaceName(i))}</title><polygon points="${points}" vector-effect="non-scaling-stroke"></polygon>
+      ${i===1?'<polygon points="775,364 813,343 912,335 948,359 984,380 991,443 764,450" vector-effect="non-scaling-stroke"></polygon>':''}</a>`).join('')}
+    </svg>
+  </div><details class="pilot-landmarks"><summary>Объекты района</summary><div>${Lesson.places.map((_,i)=>action('pilot-place',districtPlaceName(i),'secondary','',i)).join('')}</div></details></section>`;
+}
+
+function districtMissionLink(index) {
+  const done=Base.pupil.completed.includes(index);
+  const started=Base.pupil.studied.includes(index)||Base.pupil.current===index;
+  const label=done?'Пройдено':started?'Продолжить':'Начать';
+  return `<button type="button" class="district-mission-link" data-action="mission" data-value="${index}">
+    ${marker(Lesson.rewards[index][2],19)}<span><strong>${e(pilotMissions[index].title)}</strong><small>${label}</small></span>${icon(done?'check':'chevron',17)}
+  </button>`;
+}
+
+function districtLocation(selected) {
+  const place = Lesson.places[selected];
   const group = pilotGroups.find(item => item.place === selected);
-  const description = selected === 0 ? 'Осмотри общие части дома, подключи сети и придумай, как сделать двор удобнее.'
-    : selected === 7 ? 'Двор на участке дома. От подъезда сюда ведёт дорожка.'
-    : place?.[2] ?? 'Выбери дом на карте, чтобы увидеть его задания.';
-  return `<header class="pilot-heading"><p class="pilot-eyebrow">Мой район</p><h1 data-focus="heading" tabindex="-1">Район Солнечный</h1></header>
+  const description = selected === 0 ? 'Загляни в подъезд, проследи, как в дом поступают ресурсы, или возьмись за бюджет двора.'
+    : selected === 7 ? 'От подъезда сюда ведёт дорожка. Здесь соседи играют, отдыхают и решают общие дела.'
+    : place?.[2] ?? 'Начни со своего дома или выбери на карте место, о котором хочется узнать.';
+  const available = group?.missions ?? (place && Object.hasOwn(pilotMissions,place[3]) ? [place[3]] : []);
+  const current = Base.pupil.current;
+  const resume = Object.hasOwn(pilotMissions,current)&&!Base.pupil.completed.includes(current);
+  return `<div class="district-location-heading">${marker(place?.[4]??'map',23)}<div>
+          <p class="pilot-eyebrow">${e(group?.subtitle??place?.[1]??'Мой район')}</p>
+          <h2 id="selected-place-title" tabindex="-1" data-focus="selected-place">${e(group?.title??place?.[0]??'Начни с дома')}</h2>
+        </div></div><p>${e(description)}</p>
+        ${selected===null?action('pilot-place','Найти мой дом','','',0):''}
+        ${available.length?`<div class="district-location-missions">${available.map(districtMissionLink).join('')}</div>`:''}
+        ${selected===null&&resume?`<div class="district-location-missions"><h3>Продолжить миссию</h3>${districtMissionLink(current)}</div>`:''}
+        ${selected===7?action('go','Открыть мой двор','secondary','','shop'):''}`;
+}
+
+function districtHome() {
+  const selected=Number.isInteger(page.place)?page.place:null;
+  const total=Object.keys(pilotMissions).length;
+  const completed=Base.pupil.completed.filter(index=>Object.hasOwn(pilotMissions,index)).length;
+  return `<header class="pilot-heading district-heading"><div><h1 data-focus="heading" tabindex="-1">Район Солнечный</h1>
+    <p>Выбери здание или участок на карте.</p></div><div class="district-heading-stat">${icon('coins',20)}<span>${pilotYardCoins(score(Base.pupil).coins)}</span></div></header>
     <div class="pilot-district">
-      <section class="pilot-map" aria-label="Карта района"><div class="pilot-map-picture">${Art.district()}
-        ${Lesson.places.map(([name,,,,glyph,x,y],i) => `<button class="pilot-pin ${i===0?'pilot-pin-home':''} ${selected===i?'selected':''}"
-          type="button" style="--x:${x}%;--y:${y}%" data-action="pilot-place" data-value="${i}" aria-label="${e(i===7?'Наш двор':name)}" aria-pressed="${selected===i}" title="${e(name)}">${icon(glyph,18)}${i===0||i===7?`<span>${i===0?'Мой дом':'Двор'}</span>`:''}</button>`).join('')}
-        ${improvements.filter(item=>Base.pupil.purchases.includes(item.id)).map(item=>`<span class="pilot-installed" style="--x:${item.spot[0]}%;--y:${item.spot[1]}%" role="img" tabindex="-1" data-focus="map-upgrade-${item.id}" aria-label="${e(item.title)}" title="${e(item.title)}">${icon(item.icon,16)}</span>`).join('')}
-      </div><details class="pilot-landmarks"><summary>Объекты района</summary><div>${Lesson.places.map(([name],i)=>action('pilot-place',i===7?'Наш двор':name,'secondary','',i)).join('')}</div></details></section>
-      <aside class="pilot-location"><p class="pilot-eyebrow">${group?.subtitle??(place?.[1]??'Первая остановка')}</p>
-        <h2 tabindex="-1" data-focus="selected-place">${e(group?.title??place?.[0]??'Мой дом')}</h2><p>${e(description)}</p>
-        ${selected===null?action('pilot-place','Выбрать дом','','',0):group?action('pilot-mission-list','К миссиям','',''):''}
-        ${selected===7?action('go','Улучшения двора','secondary','','shop'):''}
-      </aside>
-    </div>${group?`<div id="location-missions" tabindex="-1">${pilotMissionGroup(group)}</div>`:''}`;
+      ${districtMap(selected)}
+      <div class="district-sidebar"><span class="sr-only district-place-announce" role="status"></span>
+      <section class="pilot-location" aria-labelledby="selected-place-title">${districtLocation(selected)}</section>
+      <section class="district-progress" aria-labelledby="district-progress-title">
+        <div><h2 id="district-progress-title">Миссии района</h2><strong>${completed} из ${total}</strong></div>
+        ${bar(completed,total,'Пройдено миссий')}
+        ${action('go','Все миссии','secondary','','lessons')}
+      </section></div>
+    </div>`;
 }
 
 function pilotMissionIndex() {
-  return pageHead('Миссии', 'Выбери задание дома или во дворе. Прогресс виден и здесь, и на карте.') +
-    pilotGroups.map(group=>pilotMissionGroup(group.place===0?{...group,missions:[0,1]}:group)).join('');
+  const places = pilotGroups.map(group=>group.place===0?{...group,missions:[0,1]}:group);
+  return pageHead('Миссии района', 'Выбери задание по месту. Начатую миссию можно продолжить с карты.') +
+    `<div class="district-mission-index">${places.map(pilotMissionGroup).join('')}</div>`;
 }

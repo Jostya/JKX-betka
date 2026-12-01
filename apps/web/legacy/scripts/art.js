@@ -44,7 +44,7 @@ const icon = (id, size=20) => '<svg width="'+size+'" height="'+size+'" viewBox="
 const artRoot = new URL('../assets/', document.currentScript.src);
 const sceneSources = Object.fromEntries(Object.entries({
   district: 'pilot-map.webp',
-  cutaway: 'pilot-house.webp',
+  cutaway: 'house-common-core.webp',
   mascot: 'mascot.jpg',
   neighbors: 'neighbors.jpg',
   recycling: 'recycling.jpg'
@@ -58,7 +58,7 @@ const Art = (() => {
     return '<img class="'+className+'" src="'+sceneSources[name]+'" alt="'+e(label)+'" width="'+width+'" height="'+height+'" decoding="async" draggable="false">';
   }
   function district() {
-    return photo('district','Схема жилого района с домами и городскими службами','district-photo',1536,1024);
+    return '<img class="district-photo" src="'+sceneSources.district+'" alt="Схема жилого района с домами и городскими службами" width="1360" height="907" decoding="sync" fetchpriority="high" draggable="false">';
   }
   function house() {
     return photo('cutaway','Разрез дома с крышей, квартирой, лифтом, лестницей, входом, подвалом и двором','cutaway-photo',1536,1024);

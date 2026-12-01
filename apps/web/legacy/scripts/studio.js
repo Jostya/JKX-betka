@@ -149,7 +149,7 @@ function authoredMaterials(lesson) {
   return `<aside class="library-materials" aria-labelledby="studio-files">
     <h2 id="studio-files">Материалы урока</h2>
     <button class="library-file" type="button" data-studio="pdf">${icon('book', 22)}
-      <span><strong>${escape(file.name)}</strong><small>Скачать ${format}</small></span>${icon('chevron', 17)}</button>
+      <span><strong>${escape(file.name)}</strong><small>${format==='PDF'?'Смотреть':'Скачать'} ${format}</small></span>${icon('chevron', 17)}</button>
   </aside>`;
 }
 
@@ -249,10 +249,10 @@ async function handleEditor(form, intent) {
     if (!saved) return editorMessage(form, 'Этот урок изменили в другой вкладке. Откройте его заново из списка.');
     const updated = lessons.some(lesson => lesson.id === saved.id);
     lessons = updated ? lessons.map(lesson => lesson.id === saved.id ? saved : lesson) : [...lessons, saved];
+    if(intent==='publish')announcePilotLesson(saved.title,saved.id);
     if (page.authored !== view || !form.isConnected) return;
     if (intent === 'publish') {
       publishedTitle = saved.title;
-      if (typeof announcePilotLesson === 'function') announcePilotLesson(saved.title);
       go('teacher');
     } else if (intent === 'preview') preview(saved.id);
     else show({ mode: 'edit', draft: saved, message: 'Черновик сохранён.' });
@@ -379,7 +379,8 @@ document.addEventListener('click', event => {
   if (studio === 'return-theory') return show({ ...view, practice: false });
   if (studio === 'pdf') {
     const current = lessons.find(item => item.id === view.id);
-    return downloadFile(current?.attachment ?? current?.pdf);
+    const file = current?.attachment ?? current?.pdf;
+    return file?.name.toLowerCase().endsWith('.pdf') ? openAttachedPdf(file,button) : downloadFile(file);
   }
   if (studio === 'response-file') return downloadFile(submissions[view.id]?.file);
   if (studio === 'next') return render(progress[view.id]?.completed ? 'heading' : 'studio-question', true);

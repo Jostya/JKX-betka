@@ -6,12 +6,37 @@ const STAT_LABELS = [['Комфорт','heart'],['Безопасность','shi
 const START_STATS = [30,35,28,32];
 const BUDGET_LIMIT = 900;
 const BUDGET_GOALS = {safety:75, comfort:60};
-const improvements = [
-  {id:'bench', title:'Скамейка у площадки', cost:15, icon:'bench', detail:'Место, где можно отдохнуть во дворе.', gains:[7,0,0,0], spot:[56,59]},
-  {id:'lights', title:'Фонари вдоль дорожки', cost:30, icon:'sun', detail:'Освещают путь от площадки к дому.', gains:[0,8,0,4], spot:[52,57]},
-  {id:'garden', title:'Клумбы во дворе', cost:35, icon:'tree', detail:'Цветы и зелень вокруг детской площадки.', gains:[6,0,0,0], spot:[61,63]},
-  {id:'sorting', title:'Контейнеры для сортировки', cost:45, icon:'leaf', detail:'Отдельные ёмкости для бумаги, пластика и стекла.', gains:[0,0,10,5], spot:[64,66]}
+const yardTracks = [
+  {id:'lights', title:'Освещение', icon:'sun', levels:[
+    ['lights', 'Фонари на тропинке', 10, 'Несколько фонарей осветят повороты прогулочной дорожки.', [0,8,0,4]],
+    ['lights-2', 'Освещённая аллея', 11, 'Фонари и низкая подсветка обозначат весь прогулочный маршрут.', [0,7,0,3]],
+    ['lights-3', 'Свет вдоль аллеи и у лавочек', 13, 'Двойные фонари и подсветка сделают видны дорожки и места остановки.', [0,8,0,3]],
+  ]},
+  {id:'bench', title:'Места для отдыха', icon:'bench', levels:[
+    ['bench', 'Скамейки у площадки', 8, 'Несколько скамеек и кашпо образуют уголок для отдыха.', [7,0,0,0]],
+    ['bench-2', 'Площадка для отдыха', 9, 'Появятся дополнительные лавочки, навес и место для встреч.', [6,0,0,1]],
+    ['bench-3', 'Уголок отдыха и велостойка', 11, 'Рядом со скамейками можно оставить велосипед.', [7,2,0,2]],
+  ]},
+  {id:'play', title:'Детская площадка', icon:'home', levels:[
+    ['play', 'Песочница и балансиры', 9, 'Для малышей появятся песочница, игровые брёвна и качалка.', [4,0,0,4]],
+    ['play-2', 'Горка, качели и песочница', 10, 'Оборудование распределено по площадке, чтобы хватило места для разных игр.', [6,1,0,5]],
+    ['play-3', 'Игровой городок', 12, 'Игровая зона с лазалкой и мягким покрытием.', [7,4,0,4]],
+  ]},
+  {id:'garden', title:'Озеленение', icon:'tree', levels:[
+    ['garden', 'Цветники у дорожки', 8, 'Несколько клумб обрамят дорожку.', [6,0,0,0]],
+    ['garden-2', 'Цветочные островки', 10, 'К цветникам добавятся кустарники и молодые деревья.', [4,0,3,0]],
+    ['garden-3', 'Сад с тенистой тропой', 12, 'Деревья дадут тень, а цветники заполнят пространство вдоль тропы.', [6,0,3,0]],
+  ]},
+].map(track=>({...track,levels:track.levels.map(([id,title,cost,detail,gains],index)=>({
+  id,title,cost,detail,gains,track:track.id,level:index+1,icon:track.icon,
+}))}));
+const legacyPrices={bench:15,lights:30,garden:35,sorting:45};
+const improvements=[
+  ...yardTracks.flatMap(track=>track.levels),
+  {id:'sorting', title:'Контейнеры для сортировки', cost:45, icon:'leaf', detail:'Отдельные ёмкости для бумаги, пластика и стекла.', gains:[0,0,10,5]},
 ];
+const yardNextUpgrade = (track,purchases) => track.levels.find(item=>!purchases.includes(item.id));
+const yardCurrentUpgrade = (track,purchases) => track.levels.findLast(item=>purchases.includes(item.id));
 const COUNT = [7,5,8,6,8,4,6,12];
 const newRuns = () => [
   {done:[], select:0, type:'multi'},
@@ -22,7 +47,10 @@ const newRuns = () => [
   {step:0},
   {answers:[]}
 ];
-const fresh = () => ({completed:[], studied:[], purchases:[], runs:newRuns(), budget:null, best:null, date:null, began:false, current:null});
+const fresh = () => ({
+  completed:[], studied:[], purchases:[], purchasePrices:{}, runs:newRuns(), budget:null, best:null, date:null, began:false, current:null,
+  readTopics:[], profile:{ name:'', grade:'', avatar:'key' }, notices:[], seenNotices:[],
+});
 const Base = (() => {
   let storageOK = true;
   let pupil = fresh();
@@ -35,7 +63,16 @@ const Base = (() => {
       pupil.studied=[...new Set(studied.filter(i=>Number.isInteger(i)&&i>=0&&i<TOTAL))];
       const savedPurchases=Array.isArray(stored.purchases)?stored.purchases:[];
       pupil.purchases=improvements.filter(item=>savedPurchases.includes(item.id)).map(item=>item.id);
+      pupil.purchasePrices=Object.fromEntries(pupil.purchases.flatMap(id=>{
+        const cost=stored.purchasePrices?.[id];
+        return Number.isInteger(cost)&&cost>=0 ? [[id,cost]] : [];
+      }));
       pupil.runs.forEach((entry,i)=>{if(!entry||typeof entry!=='object') pupil.runs[i]=newRuns()[i];});
+      pupil.readTopics=Array.isArray(stored.readTopics)
+        ? [...new Set(stored.readTopics.filter(i=>Number.isInteger(i)&&i>=0&&i<TOTAL))] : [];
+      pupil.profile={...fresh().profile,...stored.profile};
+      pupil.notices=Array.isArray(stored.notices) ? stored.notices : [];
+      pupil.seenNotices=Array.isArray(stored.seenNotices) ? stored.seenNotices : [];
     }
   } catch { storageOK=false; }
   let teacher=fresh();
@@ -49,12 +86,18 @@ const Base = (() => {
     get teacher(){return teacherMode;}, get storageOK(){return storageOK;},
     setMode(active){teacherMode=active;},
     save(){if(!teacherMode)save();},
-    reset(){pupil=fresh();save();},
+    savePupil:save,
+    reset(){
+      pupil={...fresh(),profile:pupil.profile,notices:pupil.notices.filter(entry=>entry?.kind==='lesson'),seenNotices:pupil.seenNotices.filter(id=>id==='old-lesson'||String(id).startsWith('lesson-'))};
+      save();
+    },
     restart(index){this.state.runs[index]=newRuns()[index];this.save();}
   };
 })();
 function score(data=Base.state) {
   let xp=0,coins=0;
+  if(typeof location!=='undefined'&&['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&
+      Number.isSafeInteger(data.testCoins)&&data.testCoins>0)coins=data.testCoins;
   const stats=[...START_STATS];
   for(const index of data.completed){
     const reward=Lesson.rewards[index];
@@ -69,7 +112,7 @@ function score(data=Base.state) {
   }
   for(const item of improvements){
     if(!data.purchases.includes(item.id))continue;
-    coins-=item.cost;
+    coins-=data.purchasePrices?.[item.id]??legacyPrices[item.id]??item.cost;
     item.gains.forEach((gain,i)=>{stats[i]=Math.min(100,stats[i]+gain);});
   }
   let level=1;
@@ -77,7 +120,7 @@ function score(data=Base.state) {
   return {xp,coins,stats,level,rank:Lesson.ranks[level-1]};
 }
 function isOpen(index){
-  return Base.teacher || [0,1,5,6].includes(index) || Base.state.completed.includes(index-1) || Base.state.completed.includes(index);
+  return Base.teacher || [0,1,3,4,5,6].includes(index) || Base.state.completed.includes(index-1) || Base.state.completed.includes(index);
 }
 function upcoming(){
   const data=Base.state, saved=data.current;
@@ -102,6 +145,7 @@ function finish(index){
     data.completed.push(index);
     if(index===5)data.budget=[...data.runs[5].amount];
     if(index===7)data.date=Date.now();
+    if(!Base.teacher && typeof recordPupilNotice==='function') recordPupilNotice('mission',index);
   }
   Base.save();
   if(first&&!Base.teacher)toast('Награда «'+Lesson.rewards[index][3]+'» · +'+Lesson.rewards[index][4]+' XP · +'+Lesson.rewards[index][5]+' монет');

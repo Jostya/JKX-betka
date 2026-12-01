@@ -18,6 +18,9 @@
   <link rel="stylesheet" href="legacy/styles/pilot.css">
   <link rel="stylesheet" href="legacy/styles/pilot-yard.css">
   <link rel="stylesheet" href="legacy/styles/pilot-games.css">
+  <link rel="stylesheet" href="legacy/styles/yard-missions.css">
+  <link rel="stylesheet" href="legacy/styles/district-games.css">
+  <link rel="stylesheet" href="legacy/styles/neighborhood.css">
   <script src="legacy/scripts/content.js" defer></script>
   <script src="legacy/scripts/art.js" defer></script>
   <script src="legacy/scripts/game.js" defer></script>
@@ -26,9 +29,12 @@
   <script src="legacy/scripts/scenes.js" defer></script>
   <script src="legacy/scripts/pilot-yard.js" defer></script>
   <script src="legacy/scripts/pilot-games.js" defer></script>
+  <script src="legacy/scripts/yard-missions.js" defer></script>
+  <script src="legacy/scripts/district-games.js" defer></script>
   <script src="legacy/scripts/missions.js" defer></script>
   <script src="legacy/scripts/library.js" defer></script>
   <script src="legacy/scripts/district.js" defer></script>
+  <script src="legacy/scripts/pupil.js" defer></script>
   <script src="legacy/scripts/events.js" defer></script>
   <script type="module" src="legacy/scripts/studio.js"></script>
 </head>
@@ -36,6 +42,8 @@
   <a class="skip" href="#content">Перейти к содержанию</a>
   <div id="app" class="app"></div>
   <dialog class="modal" id="modal" aria-labelledby="modal-title"></dialog>
+  <dialog class="notice-drawer" id="notice-drawer" aria-labelledby="notice-title"></dialog>
+  <dialog class="material-dialog" id="material-dialog" aria-labelledby="material-title"></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript><p>Для интерактивных заданий включи JavaScript в настройках браузера.</p></noscript>
 </body>

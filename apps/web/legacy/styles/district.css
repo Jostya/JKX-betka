@@ -304,16 +304,6 @@ h1.district-heading {
 
 .mobile-tabs { display: none; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .content[data-section-enter] {
-    animation: district-section-enter 150ms var(--ease-out) both;
-  }
-  @keyframes district-section-enter {
-    from { opacity: .92; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}
-
 @media (max-width: 1100px) {
   .app { grid-template-columns: 185px minmax(0, 1fr); }
   .district-content { grid-template-columns: minmax(0, 1fr) minmax(250px, 290px); }

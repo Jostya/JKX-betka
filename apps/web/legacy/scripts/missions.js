@@ -125,13 +125,13 @@ function examGame(run){
 function missionScreen(){
   const index=page.mission, row=Lesson.rewards[index], run=Base.state.runs[index];
   const pilot=Base.teacher?null:pilotMissions[index];
-  const pilotOrder=Object.keys(pilotMissions).map(Number);
+  const pilotOrder=[...new Set(pilotGroups.flatMap(group=>group.missions))];
   const position=pilotOrder.indexOf(index);
   const complete=doneCount(index)===COUNT[index]&&(index!==5||run.accepted);
   let progress=doneCount(index), total=COUNT[index];
   if(pilot&&index===5){
-    total=pilotJars.length;
-    progress=complete?total:pilotJars.filter(item=>run.amount[item.slot]>=item.target).length;
+    total=2;
+    progress=complete?2:run.amount.some(Boolean)?1:0;
   }
   if(pilot&&index===6){
     total=pilotTalkScenes.length;
@@ -143,9 +143,14 @@ function missionScreen(){
     index===TOTAL-1?action('go',Base.teacher?'К плану урока':'Получить сертификат','','award',Base.teacher?'teacher':'certificate'):
     action(Base.teacher?'teacher-topic':'mission','Следующая миссия','','arrow',next);
   const title=pilot?.title??row[0], description=pilot?.summary??row[1];
-  const progressName=pilot&&index===5?'Копилки':pilot&&index===6?'Шаги':pilot&&index===0?'Объекты':pilot&&index===1?'Подключения':'Задания';
+  const progressName=pilot&&index===5?'План':pilot&&index===6?'Шаги':pilot&&index===0?'Объекты':pilot&&index===1?'Подключения':'Задания';
+  const coins=complete&&!Base.teacher?score(Base.pupil).coins:0;
+  const canImproveYard=coins>0&&yardTracks.some(track=>{
+    const next=yardNextUpgrade(track,Base.pupil.purchases);
+    return next&&coins>=next.cost;
+  });
   const originalGame=[houseGame,networkGame,rolesGame,dispatchBoard,recyclingBoard,budgetBoard,neighborBoard,examGame][index];
-  const game=(pilot&&({0:pilotHouseGame,1:pilotNetworkGame,5:pilotBudgetGame,6:pilotTalkGame})[index])||originalGame;
+  const game=(pilot&&({0:pilotHouseGame,1:pilotNetworkGame,3:pilotDispatchGame,4:pilotSortingGame,5:pilotBudgetGame,6:pilotTalkGame})[index])||originalGame;
   return (pilot?back('lessons','Миссии'):back(Base.teacher?'teacher':'theory',Base.teacher?'К теории для класса':'К теории'))+
     '<header class="mission-top'+(pilot?' pilot-mission-top':'')+'"><div>'+
     (pilot?'':'<div class="eyebrow">'+icon(row[2],16)+' Урок 1 · Тема '+(index+1)+' из '+TOTAL+'</div>')+
@@ -159,7 +164,7 @@ function missionScreen(){
     (complete?'<div class="completion celebrate"><div class="row">'+marker('award',20)+'<div><h3 data-focus="mission-result" tabindex="-1">'+
       e(Base.teacher?'Задание класса завершено':'Миссия выполнена')+'</h3><p>'+
       e(Base.teacher?row[3]:row[3]+' · '+row[4]+' XP · '+row[5]+' монет')+'</p></div></div>'+
-      nextAction+(!Base.teacher&&score().coins>=15?action('go','Потратить монеты','secondary','coins','shop'):'')+'</div>':'')+
+      nextAction+(canImproveYard?action('go','Потратить монеты','secondary','coins','shop'):'')+'</div>':'')+
     '<div class="mission-nav">'+(Base.teacher?action('go','План урока','secondary','book','teacher'):action('go','В район','secondary','map','home'))+
     action('retry',complete?'Пройти заново':'Начать миссию заново','secondary','redo',index,!inProgress)+'</div>';
 }

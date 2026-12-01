@@ -1,4 +1,3 @@
-/* The courtyard uses one background for both states. Only installed objects are layered in. */
 .pilot-yard-page,
 .pilot-profile {
   --yard-accent: var(--pilot-accent, #a94329);
@@ -46,205 +45,95 @@
 .pilot-yard-balance svg,
 .pilot-yard-price svg { color: #995124; }
 
-.pilot-yard-overview h2,
-.pilot-yard-catalog h2 { margin-bottom: 12px; }
 
-.pilot-yard-compare {
+/* A single scene combines the current artwork for each upgrade track. */
+.yard-overhaul { width: min(100%, 1450px); }
+.yard-overview-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow: hidden;
-  gap: 3px;
-  border: 1px solid var(--yard-border);
-  border-radius: 20px;
-  background: var(--yard-paper);
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 26%, 345px);
+  align-items: start;
+  gap: clamp(13px, 2vw, 24px);
 }
-
-.pilot-yard-empty-scene {
-  overflow: hidden;
-  max-width: 790px;
-  border: 1px solid var(--yard-border);
-  border-radius: 20px;
-}
-
-.pilot-yard-figure {
+.yard-panorama {
   position: relative;
-  min-width: 0;
-  margin: 0;
-}
-
-.pilot-yard-figure figcaption {
-  position: absolute;
-  top: clamp(7px, 1.5vw, 14px);
-  left: clamp(7px, 1.5vw, 14px);
-  padding: 4px 11px;
-  border: 1px solid #e4d1bf;
-  border-radius: 999px;
-  background: #fff8eb;
-  color: #443126;
-  font-size: clamp(.78rem, 2vw, .98rem);
-  font-weight: 780;
-  line-height: 1.3;
-}
-
-.pilot-yard-compare .pilot-yard-figure:last-child figcaption {
-  border-color: #dbb883;
-  background: #ffdd9b;
-}
-
-.pilot-yard-scene {
-  position: relative;
-  isolation: isolate;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: #dbdfb8;
+  border-radius: 17px;
+  background: #d7bc94;
+  isolation: isolate;
 }
-
-.pilot-yard-background,
-.pilot-yard-object {
-  display: block;
+.yard-panorama-base { display: block; width: 100%; height: 100%; object-fit: cover; }
+.yard-panorama-item {
   position: absolute;
-}
-
-.pilot-yard-background {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.pilot-yard-object {
-  z-index: 1;
-  left: var(--object-x);
-  top: var(--object-y);
-  width: var(--object-size);
   pointer-events: none;
-  filter: drop-shadow(0 3px 4px #312c2559);
 }
-
-.pilot-yard-object svg,
-.pilot-yard-product svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.pilot-yard-object[data-yard-object="bench"] {
-  --object-x: 60%;
-  --object-y: 55%;
-  --object-size: 28%;
-  z-index: 3;
-}
-
-.pilot-yard-object[data-yard-object="lights"] {
-  --object-x: 64%;
-  --object-y: 23%;
-  --object-size: 36%;
-}
-
-.pilot-yard-object[data-yard-object="garden"] {
-  --object-x: 73%;
-  --object-y: 72%;
-  --object-size: 25%;
-  z-index: 3;
-}
-
-.pilot-yard-object[data-yard-object="sorting"] {
-  --object-x: 49%;
-  --object-y: 43.5%;
-  --object-size: 19%;
-  z-index: 2;
-}
-
-.pilot-yard-result {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  padding: 13px 15px;
-  margin-top: 12px;
-  border: 1px solid #dfba9a;
-  border-radius: 12px;
-  background: #fff0d9;
-}
-
-.pilot-yard-result .btn,
-.pilot-yard-card-actions .btn { min-height: 44px; }
-
-.pilot-yard-intro {
-  margin-top: 10px;
-  color: var(--muted);
-}
-
-.pilot-yard-jump {
-  margin-top: 10px;
-  min-height: 44px;
-}
-
-.pilot-yard-catalog {
-  margin-top: clamp(22px, 4vw, 34px);
-  scroll-margin-top: 20px;
-}
-
-.pilot-yard-grid,
-.pilot-profile-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.pilot-yard-card {
-  display: grid;
-  grid-template-columns: clamp(62px, 9vw, 106px) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: clamp(12px, 2vw, 16px);
-  border: 1px solid var(--yard-border);
+.yard-overview-stats {
+  padding: clamp(15px, 2.2vw, 26px);
   border-radius: 16px;
+  border: 1px solid var(--yard-border);
   background: var(--yard-paper);
 }
-
-.pilot-yard-product {
-  aspect-ratio: 1;
+.yard-overview-stats h2 { font-size: clamp(1.3rem, 2.5vw, 1.9rem); line-height: 1.12; }
+.yard-overview-stats > p { margin: 8px 0 15px; color: var(--muted); }
+.yard-overview-stats dl { margin: 0 0 16px; }
+.yard-overview-stats dl > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--yard-peach);
-}
-
-.pilot-yard-product[data-yard-product="lights"] { background: #f7e6bd; }
-.pilot-yard-product[data-yard-product="garden"] { background: #ecebce; }
-.pilot-yard-product[data-yard-product="sorting"] { background: #e4ece6; }
-
-.pilot-yard-card-copy { min-width: 0; }
-.pilot-yard-card-copy p { margin-top: 5px; color: var(--muted); font-size: .88rem; }
-.pilot-yard-card-copy .pilot-yard-effect { color: #854629; font-size: .8rem; font-weight: 650; }
-
-.pilot-yard-card-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 10px;
+  gap: 7px;
+  padding: 11px 0;
   border-top: 1px solid var(--yard-border);
 }
-
-.pilot-yard-price,
-.pilot-yard-owned {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: .89rem;
-  font-weight: 760;
+.yard-overview-stats dt { display: flex; align-items: center; gap: 8px; font-size: .92rem; font-weight: 640; }
+.yard-overview-stats dt svg { flex: 0 0 20px; color: var(--yard-accent); }
+.yard-overview-stats dd { margin: 0; color: var(--muted); font-size: .9rem; }
+.yard-overview-stats progress { grid-column: 1 / -1; width: 100%; height: 7px; }
+.yard-overview-stats progress::-webkit-progress-bar { background-color: #efdbc8; }
+.yard-overview-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.pilot-yard-catalog { margin-top: clamp(20px, 3vw, 36px); }
+.pilot-yard-catalog > h2 { margin-bottom: 12px; }
+.yard-tracks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.yard-track {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 9px;
+  padding: 13px;
+  border: 1px solid var(--yard-border);
+  border-radius: 15px;
+  background: var(--yard-paper);
 }
-
+.yard-track header, .yard-track-actions {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px;
+}
+.yard-track header h3 { font-size: 1.03rem; }
+.yard-track header span {
+  padding: 4px 8px; border-radius: 6px; white-space: nowrap; color: #733b29; background: #f8e6d9;
+  font-size: .84rem; font-weight: 680;
+}
+.yard-track-picture { display: grid; place-items: center; height: 118px; border-radius: 10px; background: #f1e4d4; }
+.yard-track-picture img { width: 100%; height: 118px; object-fit: cover; border-radius: inherit; }
+.yard-track-copy p { margin: 4px 0; color: var(--muted); font-size: .94rem; line-height: 1.35; }
+.yard-track-actions small { width: 100%; color: var(--muted); font-size: .86rem; }
+.yard-track-actions > [data-action="yard-jump"] { width: 100%; }
+.pilot-yard-price, .pilot-yard-owned { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .pilot-yard-owned { color: #2f633a; }
-.pilot-yard-shortage { margin-top: 3px; color: var(--muted); font-size: .8rem; }
+.pilot-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
 
+@media (max-width: 950px) {
+  .yard-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .yard-overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .yard-overview-stats dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px; }
+  .yard-overview-stats dt { gap: 4px; font-size: .86rem; }
+  .yard-overview-stats dd { font-size: .83rem; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .yard-track { padding: 10px; }
+  .yard-track-picture { height: 95px; }
+  .yard-track-picture img { height: 95px; }
+  .yard-overview-stats dl { grid-template-columns: minmax(0,1fr); }
+}
 .pilot-profile-teacher {
   display: inline-flex;
   align-items: center;
@@ -346,13 +235,9 @@
 .pilot-profile-settings .btn { min-height: 44px; }
 
 @media (max-width: 660px) {
-  .pilot-yard-grid,
   .pilot-profile-grid { grid-template-columns: minmax(0, 1fr); }
 
   .pilot-yard-header { margin-bottom: 15px; }
-  .pilot-yard-compare { border-radius: 11px; }
-  .pilot-yard-empty-scene { border-radius: 13px; }
-  .pilot-yard-figure figcaption { padding: 3px 7px; }
 }
 
 @media (max-width: 360px) {

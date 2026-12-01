@@ -6,27 +6,25 @@ const toastNode=document.getElementById('toast');
 let toastTimer=0;
 let modalTrigger=null;
 const screens={home:districtHome,map:districtHome,lessons:pilotMissionIndex,library:libraryScreen,theory:theoryScreen,mission:missionScreen,shop:pilotYardScreen,gloss:glossaryScreen,awards:pilotProfileScreen,profile:pilotProfileScreen,stats:statsScreen,certificate:certificateScreen,teacher:teacherScreen,authored:()=>window.DistrictStudio?.screen() ?? pageHead('Урок', 'Открываем материал…')};
-let renderedView='';
-let pointerNavigation=false;
 let restoringRoute=false;
 let lastHash=location.hash;
-function render(focus=null,scroll=false,placeholder=null){
+function syncPageRoute(){
+  const view=routeHash();
+  if(restoringRoute||view===location.hash)return;
+  history.pushState(null,'',view);
+  lastHash=location.hash;
+}
+function render(focus=null,scroll=false,placeholder=null,syncRoute=scroll){
+  const scrollY=window.scrollY;
   const active = placeholder ?? document.activeElement;
   const oldAction=active?.dataset.action;
   const oldValue=active?.dataset.value;
   const begin=oldAction?Array.from(root.querySelectorAll('[data-action]')).filter(node=>node.dataset.action===oldAction&&node.dataset.value===oldValue).indexOf(active):-1;
-  const view=routeHash();
-  const sectionEnter=pointerNavigation && renderedView && view!==renderedView;
-  pointerNavigation=false;
-  if(scroll&&!restoringRoute&&view!==location.hash){
-    history.pushState(null,'',view);
-    lastHash=location.hash;
-  }
-  renderedView=view;
+  if(syncRoute)syncPageRoute();
   document.body.classList.toggle('teacher-project',page.project);
-  root.innerHTML=pilotHeader()+'<div class="app-body"><main class="content" id="content" tabindex="-1"'+
-    (sectionEnter?' data-section-enter':'')+'>'+screens[page.screen]()+'</main></div>';
-  if(scroll)window.scrollTo(0,0);
+  document.body.dataset.screen=page.screen;
+  root.innerHTML=pilotHeader()+'<div class="app-body"><main class="content" id="content" tabindex="-1">'+screens[page.screen]()+'</main></div>';
+  window.scrollTo({top:scroll?0:scrollY,behavior:'instant'});
   const target=focus?root.querySelector('[data-focus="'+focus+'"]'):null;
   const controls=oldAction?Array.from(root.querySelectorAll('[data-action]')).filter(node=>node.dataset.action===oldAction&&node.dataset.value===oldValue):[];
   const control=controls[Math.max(0,begin)];
@@ -142,9 +140,6 @@ function tell(tone,text){
   page.feedback={tone,text};
   Base.save();
   render('feedback');
-  const nextAction=page.mission===0?'house-next':page.advance?'advance':null;
-  const next=tone==='good'&&nextAction ? root.querySelector('[data-action="'+nextAction+'"]') : null;
-  (next??root.querySelector('[data-focus="feedback"]'))?.scrollIntoView({block:'nearest'});
 }
 function success(index,text){
   if(doneCount(index)!==COUNT[index]){
@@ -191,7 +186,7 @@ const missionActions={
   },
   'network-link'(run,value){
     if(!Lesson.services[value]||run.done.includes(value))return;
-    if(run.select===null){tell('bad','Сначала выбери городскую службу.');return;}
+    if(!Lesson.services[run.select]){tell('bad','Сначала выбери городскую службу.');return;}
     if(run.select!==value){tell('bad','Соединение не подошло. '+Lesson.services[run.select][3]);return;}
     run.done.push(value);
     run.select=null;
@@ -284,22 +279,45 @@ const missionActions={
   },
   'quiz-skip'(run){missionActions['quiz-answer'](run,-1);},
   ...pilotMissionActions,
+  ...districtGameActions,
 };
+function selectDistrictPlace(index){
+  page.place=index;
+  const panel=root.querySelector('.pilot-location');
+  if(!panel){render('selected-place',false,null,true);return;}
+  for(const zone of root.querySelectorAll('[data-map-zone]')){
+    const active=Number(zone.dataset.value)===index;
+    zone.classList.toggle('selected',active);
+    zone.classList.toggle('suggested',index===null&&zone.dataset.value==='0');
+    if(active)zone.setAttribute('aria-current','location');
+    else zone.removeAttribute('aria-current');
+  }
+  const replaceFocus=panel.contains(document.activeElement);
+  panel.innerHTML=districtLocation(index);
+  const heading=panel.querySelector('[data-focus="selected-place"]');
+  if(replaceFocus)heading.focus({preventScroll:true});
+  else root.querySelector('.district-place-announce').textContent=heading.textContent;
+  syncPageRoute();
+}
+
 const commonActions={
   'go':go, 'mission':openMission, 'practice':enterPractice, 'place':showPlace, 'close':closeModal,
   'theory-open'(index){openTheory(index,true);},
+  'material-preview':openLibraryMaterial,
+  'mark-topic'(index){
+    if(Base.teacher||!validMission(index))return;
+    const read=Base.pupil.readTopics;
+    const position=read.indexOf(index);
+    if(position===-1)read.push(index);
+    else read.splice(position,1);
+    Base.save();
+    render();
+    toast(position===-1?'Урок отмечен пройденным.':'Отметка снята.');
+  },
   'pilot-place'(index){
     if(!Lesson.places[index])return;
-    page.place=index;
     page.screen='home';
-    render(null,true);
-    const heading=root.querySelector('[data-focus="selected-place"]');
-    heading?.focus({preventScroll:true});
-    heading?.closest('.pilot-location')?.scrollIntoView({block:'nearest'});
-  },
-  'pilot-mission-list'(){
-    root.querySelector('#location-missions')?.focus({preventScroll:true});
-    root.querySelector('#location-missions')?.scrollIntoView({block:'start'});
+    selectDistrictPlace(index);
   },
   'authored-return'(){
     const id=page.authoredOrigin;
@@ -308,29 +326,32 @@ const commonActions={
     if(page.screen!=='authored')go('library');
   },
   'notifications'(_,trigger){
-    const earned=Base.pupil.completed.slice(-3).reverse().map(index=>Lesson.rewards[index]);
-    const note=pilotPublishedNotice();
-    const rows=[...(note?[note]:[]),...earned.map(row=>'Награда «'+row[3]+'» · '+row[5]+' монет')];
-    showModal('Уведомления',rows.length?'<ul class="pilot-notices">'+rows.map(row=>'<li>'+e(row)+'</li>').join('')+'</ul>':'<p>Пока нет новых уведомлений.</p>',action('close','Закрыть','secondary'),'bell',trigger);
+    openPupilNotices(trigger);
   },
   'buy'(value){
     if(page.screen!=='shop'||Base.teacher)return;
-    const item=improvements.find(candidate=>candidate.id===value);
     const data=Base.pupil;
-    if(!item||data.purchases.includes(value)||score(data).coins<item.cost)return;
+    const item=improvements.find(candidate=>candidate.id===value);
+    const track=yardTracks.find(candidate=>candidate.id===item?.track);
+    if(!track||yardNextUpgrade(track,data.purchases)!==item||score(data).coins<item.cost)return;
     data.purchases.push(value);
-    page.justBought=value;
+    data.purchasePrices[value]=item.cost;
+    page.recentYardTrack=track.id;
+    recordPupilNotice('upgrade',value);
     Base.save();
-    render('upgrade-'+value);
-    toast('Улучшение появилось на карте района.');
+    render('yard-track-'+track.id);
+    toast(item.title+' теперь во дворе.');
   },
   'view-upgrade'(value){
-    if(!Base.pupil.purchases.includes(value))return;
+    if(value!=='yard'&&!Base.pupil.purchases.includes(value))return;
     page.place=7;
     go('home');
-    const upgrade=root.querySelector('[data-focus="map-upgrade-'+value+'"]');
-    upgrade?.focus({preventScroll:true});
-    upgrade?.scrollIntoView({block:'center'});
+  },
+  'yard-jump'(target){
+    const heading=document.getElementById(target==='catalog'?'pilot-yard-catalog':'yard-now');
+    heading?.focus({preventScroll:true});
+    const section=target==='catalog'?heading?.parentElement:root.querySelector('.yard-overview-grid');
+    section?.scrollIntoView({block:'start'});
   },
   'modal-mission'(value){closeModal();openMission(value);},
   'menu'(){
@@ -368,15 +389,17 @@ const commonActions={
   }
 };
 document.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-action]');
+  const button=event.target.closest('button[data-action], [data-map-zone]');
   if(!button||button.disabled)return;
+  if(button.hasAttribute('data-map-zone')){
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+  }
   const id=button.dataset.action;
   const raw=button.dataset.value;
   const value=raw!==undefined&&/^-?\d+$/.test(raw)?Number(raw):raw;
   if(Object.hasOwn(commonActions,id)){
-    pointerNavigation=event.detail>0;
     commonActions[id](value,button);
-    pointerNavigation=false;
     return;
   }
   if(page.screen==='mission'&&Object.hasOwn(missionActions,id))missionActions[id](Base.state.runs[page.mission],value);
@@ -452,13 +475,20 @@ function readRoute(){
   const [route, step, origin] = hash.startsWith('#/') ? hash.slice(2).split('/') : [];
   const aliases={games:'lessons',progress:'profile',record:'profile',rewards:'profile',brief:'theory'};
   const target=aliases[route] ?? Object.keys(districtRoutes).find(key=>districtRoutes[key]===route) ?? 'home';
+  const onDistrict=page.screen==='home'&&Boolean(root.querySelector('.district-zones'));
   closeModal();
+  if(noticePanel.open)noticePanel.close();
+  if(materialDialog.open)closeMaterialPreview();
   clearTurn();
   page.menu=false;
   if(page.project&&target!=='teacher')void setProjection(false);
   Base.setMode(target==='teacher');
   page.screen=target==='authored'?'library':target==='map'?'home':target;
-  if(page.screen==='home')page.place=step&&Lesson.places[Number(step)-1]?Number(step)-1:null;
+  if(page.screen==='home'){
+    const place=step&&Lesson.places[Number(step)-1]?Number(step)-1:null;
+    if(onDistrict){selectDistrictPlace(place);return;}
+    page.place=place;
+  }
   if(target==='authored'&&step&&window.DistrictStudio){
     window.DistrictStudio.open(step);
     if(page.screen==='authored')return;

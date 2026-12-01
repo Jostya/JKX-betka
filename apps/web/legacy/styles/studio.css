@@ -88,6 +88,7 @@
   font-weight: 450;
 }
 .district-studio .editor-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .65fr); gap: 12px; }
+.district-studio .editor textarea { max-width: 100%; max-height: 65vh; resize: vertical; }
 .district-studio .editor .check-label { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 .district-studio input[type="radio"], .district-studio input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--teal); }
 .district-studio .question-editor {
