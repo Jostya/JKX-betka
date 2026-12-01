@@ -158,17 +158,13 @@
   filter: drop-shadow(0 0 1px #342316);
 }
 
-.pilot-house-zone,
-.pilot-house-floor {
+.pilot-house-zone {
   position: absolute;
   top: var(--y);
   left: var(--x);
   translate: -50% -50%;
   display: grid;
   place-items: center;
-}
-
-.pilot-house-zone {
   width: 42px;
   height: 42px;
   padding: 0;
@@ -196,19 +192,6 @@
 .pilot-house-region.is-done .pilot-house-zone > span { background: #355f48; }
 .pilot-house-region.is-active .pilot-house-zone > span { background: #ffcd64; color: #2f2118; }
 .pilot-house-zone:focus-visible { outline: 2px solid #fff9ea; box-shadow: 0 0 0 3px #344c3a; }
-
-.pilot-house-floor {
-  width: clamp(13px, 1.65vw, 18px);
-  aspect-ratio: 1;
-  border: 1px solid #eee4cc;
-  border-radius: 4px;
-  background: #f9f2df;
-  color: #493627;
-  font-size: clamp(.62rem, 1vw, .78rem);
-  font-weight: 800;
-  line-height: 1;
-  pointer-events: none;
-}
 
 .pilot-game-caption {
   margin-block: 8px 0;

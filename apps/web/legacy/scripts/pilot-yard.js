@@ -1,22 +1,11 @@
 "use strict";
 
-// The bench crops align to the full 1000 × 667 scene.
-const yardSceneCrops = {
-  bench: [543,153,1000,369],
-};
-
 function yardRaster(name) {
   return new URL('yard-scenes/'+name+'.webp',artRoot).href;
 }
 
-function yardSceneLayer(name,object,area) {
-  const crop=yardSceneCrops[area];
-  let placement='';
-  if(crop){
-    const [left,top,right,bottom]=crop;
-    placement=` style="left:${left/10}%;top:${top/667*100}%;width:${(right-left)/10}%;height:${(bottom-top)/667*100}%"`;
-  }
-  return `<img class="yard-panorama-item" data-yard-object="${object}" src="${yardRaster(name)}"${placement} alt="" draggable="false">`;
+function yardSceneLayer(name,object) {
+  return `<img class="yard-panorama-item" data-yard-object="${object}" src="${yardRaster(name)}" alt="" draggable="false">`;
 }
 
 function pilotYardScene(purchases,{repair=false,label}={}) {
@@ -25,11 +14,10 @@ function pilotYardScene(purchases,{repair=false,label}={}) {
   if(repair)changes.unshift('дорожки отремонтированы');
   const description=changes.length?'Двор. '+changes.join(', ')+'.':
     'Двор с садом, прогулочной тропинкой, скамейкой и небольшой игровой площадкой.';
-  const layers=['bench','garden','play','lights'].map(track=>{
+  // Draw furniture over the planting beds so stems and planters remain intact.
+  const layers=['garden','bench','play','lights'].map(track=>{
     const item=installed.find(item=>item.track===track);
-    if(!item)return '';
-    const name=track+(yardSceneCrops[track]?'-':'-full-')+item.level;
-    return yardSceneLayer(name,item.id,track);
+    return item?yardSceneLayer(track+'-full-'+item.level,item.id):'';
   });
   return `<div class="pilot-yard-scene yard-panorama" role="img" aria-label="${e(label??description)}">
     <img class="yard-panorama-base" src="${yardRaster('base')}" width="1536" height="1024" alt="" draggable="false">
