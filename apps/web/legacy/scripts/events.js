@@ -5,7 +5,7 @@ const modal=document.getElementById('modal');
 const toastNode=document.getElementById('toast');
 let toastTimer=0;
 let modalTrigger=null;
-const screens={home:districtHome,map:districtHome,lessons:pilotMissionIndex,library:libraryScreen,theory:theoryScreen,mission:missionScreen,shop:pilotYardScreen,gloss:glossaryScreen,awards:pilotProfileScreen,profile:pilotProfileScreen,stats:statsScreen,certificate:certificateScreen,teacher:teacherScreen,authored:()=>window.DistrictStudio?.screen() ?? pageHead('Урок', 'Открываем материал…')};
+const screens={welcome:pupilWelcomeScreen,home:districtHome,map:districtHome,lessons:pilotMissionIndex,library:libraryScreen,theory:theoryScreen,mission:missionScreen,shop:pilotYardScreen,gloss:glossaryScreen,awards:pilotProfileScreen,profile:pilotProfileScreen,stats:statsScreen,certificate:certificateScreen,teacher:teacherScreen,authored:()=>window.DistrictStudio?.screen() ?? pageHead('Урок', 'Открываем материал…')};
 let restoringRoute=false;
 let lastHash=location.hash;
 function syncPageRoute(){
@@ -49,6 +49,7 @@ function go(screen){
   if(screen==='authored'&&!window.DistrictStudio)return;
   if(screen==='theory'&&(Base.teacher||page.screen!=='mission'))return;
   page.menu=false;
+  if(screen==='welcome')page.welcomeStep='profile';
   page.screen=screen;
   clearTurn();
   render('heading',true);
@@ -301,7 +302,7 @@ function selectDistrictPlace(index){
 }
 
 const commonActions={
-  'go':go, 'mission':openMission, 'practice':enterPractice, 'place':showPlace, 'close':closeModal,
+  'go':go, 'welcome-next':showWelcomeTour, 'welcome-finish':finishPupilWelcome, 'mission':openMission, 'practice':enterPractice, 'place':showPlace, 'close':closeModal,
   'theory-open'(index){openTheory(index,true);},
   'material-preview':openLibraryMaterial,
   'mark-topic'(index){
@@ -484,6 +485,7 @@ function readRoute(){
   if(page.project&&target!=='teacher')void setProjection(false);
   Base.setMode(target==='teacher');
   page.screen=target==='authored'?'library':target==='map'?'home':target;
+  if(target==='welcome')page.welcomeStep=step==='tour'?'tour':'profile';
   if(page.screen==='home'){
     const place=step&&Lesson.places[Number(step)-1]?Number(step)-1:null;
     if(onDistrict){selectDistrictPlace(place);return;}
@@ -527,5 +529,10 @@ document.querySelector('.skip').addEventListener('click',event=>{
 });
 restoringRoute=true;
 if(location.hash)readRoute();
-else render();
+else if(shouldWelcomePupil()){
+  page.screen='welcome';
+  lastHash=routeHash();
+  history.replaceState(null,'',lastHash);
+  render();
+}else render();
 restoringRoute=false;

@@ -92,13 +92,24 @@ noticePanel.addEventListener('close',()=>{
   noticeTrigger=null;
 });
 
+function pupilGradeOptions(grade) {
+  return Array.from({length:11},(_,i)=>
+    `<option value="${i+1}"${String(grade)===String(i+1)?' selected':''}>${i+1} класс</option>`).join('');
+}
+
+function savePupilIdentity(fields) {
+  const name=String(fields.get('name')??'').trim().slice(0,32);
+  const grade=Number(fields.get('grade'));
+  Base.pupil.profile.name=name;
+  Base.pupil.profile.grade=Number.isInteger(grade)&&grade>=1&&grade<=11?String(grade):'';
+}
+
 function profileSettings() {
   const {name,grade,avatar}=Base.pupil.profile;
   return `<details class="pilot-profile-settings" ${page.profileSettingsOpen?'open':''}><summary>Настройки профиля</summary>
     <form class="pupil-settings-form" id="pupil-settings">
       <label>Имя или ник<input name="name" maxlength="32" autocomplete="off" value="${e(name??'')}"></label>
-      <label>Класс<select name="grade"><option value="">Не указан</option>${Array.from({length:11},(_,i)=>
-        `<option value="${i+1}"${String(grade)===String(i+1)?' selected':''}>${i+1} класс</option>`).join('')}</select></label>
+      <label>Класс<select name="grade"><option value="">Не указан</option>${pupilGradeOptions(grade)}</select></label>
       <fieldset><legend>Значок профиля</legend><div class="pupil-avatars">${Object.entries(profileAvatars).map(([id,label])=>
         `<label><input type="radio" name="avatar" value="${id}"${profileAvatar(avatar)===id?' checked':''}>
           <span>${icon(id,22)}${e(label)}</span></label>`).join('')}</div></fieldset>
@@ -113,12 +124,8 @@ document.addEventListener('submit',event=>{
   if(event.target.id!=='pupil-settings'||Base.teacher)return;
   event.preventDefault();
   const fields=new FormData(event.target);
-  const grade=Number(fields.get('grade'));
-  Base.pupil.profile={
-    name:String(fields.get('name')??'').trim().slice(0,32),
-    grade:Number.isInteger(grade)&&grade>=1&&grade<=11?String(grade):'',
-    avatar:profileAvatar(fields.get('avatar')),
-  };
+  savePupilIdentity(fields);
+  Base.pupil.profile.avatar=profileAvatar(fields.get('avatar'));
   Base.save();
   page.profileSettingsOpen=true;
   render('profile-save');

@@ -49,7 +49,7 @@ const newRuns = () => [
 ];
 const fresh = () => ({
   completed:[], studied:[], purchases:[], purchasePrices:{}, runs:newRuns(), budget:null, best:null, date:null, began:false, current:null,
-  readTopics:[], yardPathsRepaired:false, profile:{ name:'', grade:'', avatar:'key' }, notices:[], seenNotices:[],
+  readTopics:[], yardPathsRepaired:false, welcomeSeen:false, profile:{ name:'', grade:'', avatar:'key' }, notices:[], seenNotices:[],
 });
 const Base = (() => {
   let storageOK = true;
@@ -181,7 +181,7 @@ function e(value){
   return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 }
 const navItems = [['home','map','Район'],['lessons','bolt','Миссии'],['library','book','Теория'],['shop','coins','Улучшения двора'],['awards','award','Награды'],['gloss','glossary','Словарь'],['profile','profile','Мой профиль']];
-const page = {screen:'home', mission:0, slide:0, reveal:false, feedback:null, advance:false, menu:false, project:false, fromLibrary:false, authored:null};
+const page = {screen:'home', welcomeStep:'profile', mission:0, slide:0, reveal:false, feedback:null, advance:false, menu:false, project:false, fromLibrary:false, authored:null};
 const action = (id,label,variant='',symbol='',arg=null,disabled=false) =>
   '<button type="button" class="btn '+variant+'" data-action="'+id+'"'+(arg===null?'':' data-value="'+arg+'"')+(disabled?' disabled':'')+'>'+e(label)+(symbol?icon(symbol,17):'')+'</button>';
 const tag = (name, symbol) => '<span class="chip">'+(symbol?icon(symbol,15):'')+e(name)+'</span>';

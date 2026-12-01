@@ -112,6 +112,7 @@ function pilotProfileScreen() {
     (/^(?:[1-9]|10|11)$/.test(data.profile.grade)?e(data.profile.grade)+' класс · ':'')+e(progress.rank)+' · Уровень '+progress.level+'</p></div>'+
     '<dl><div><dt>Миссии</dt><dd>'+pilotDone+' из '+Object.keys(pilotMissions).length+'</dd></div><div><dt>Уроки курса</dt><dd>'+data.readTopics.length+' из '+TOTAL+'</dd></div><div><dt>Опыт</dt><dd>'+progress.xp+' XP</dd></div><div><dt>Баланс</dt><dd>'+pilotYardCoins(progress.coins)+'</dd></div></dl>'+
     '<div class="pilot-profile-controls">'+action('go','Статистика','secondary','chart','stats')+
+    action('go','Знакомство с районом','secondary','map','welcome')+
     (data.date?action('go','Сертификат','secondary','award','certificate'):'')+'</div></section>'+
     '<div class="pilot-profile-grid"><section class="pilot-profile-panel" aria-labelledby="pilot-profile-medals"><h2 id="pilot-profile-medals">Мои значки</h2>'+
     (earned.length?'<ul class="pilot-profile-medals">'+earned.map(pilotProfileMedal).join('')+'</ul>':

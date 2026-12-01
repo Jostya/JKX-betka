@@ -3,7 +3,7 @@
 const districtRoutes = {
   home: 'district', map: 'map', lessons: 'missions', library: 'theory', theory: 'read', mission: 'play',
   shop: 'yard', awards: 'rewards', gloss: 'glossary', profile: 'profile', stats: 'stats',
-  certificate: 'certificate', teacher: 'teacher', authored: 'lesson',
+  certificate: 'certificate', teacher: 'teacher', authored: 'lesson', welcome: 'welcome',
 };
 
 const pilotMissions = {
@@ -42,6 +42,7 @@ function districtPlaceName(index) {
 
 function routeHash() {
   if (Base.teacher && page.screen === 'mission') return '#/teacher';
+  if (page.screen==='welcome'&&page.welcomeStep==='tour') return '#/welcome/tour';
   const route = page.screen === 'theory' && !page.fromLibrary ? 'brief' : districtRoutes[page.screen];
   if (page.screen === 'authored' && !Base.teacher && page.authored?.id) return '#/lesson/' + page.authored.id;
   if (page.screen === 'home' && Number.isInteger(page.place)) return '#/district/' + (page.place + 1);
@@ -62,13 +63,23 @@ function activeDistrictSection() {
   return 'profile';
 }
 
+function pilotBrand(target) {
+  return `<button class="pilot-brand" type="button" data-action="go" data-value="${target}"><span class="pilot-brand-icon">${icon('building',21)}</span>Школа ЖКХ</button>`;
+}
+
 function pilotHeader() {
+  if(page.screen==='welcome'){
+    return `<header class="pilot-header welcome-header"><div class="pilot-header-inner">
+      ${pilotBrand('welcome')}
+      <button type="button" class="welcome-text-button" data-action="mode">${icon('teacher',18)} Учителю</button>
+    </div></header>`;
+  }
   const section = activeDistrictSection();
   const links = [['home','Мой район'],['lessons','Миссии'],['library','Уроки'],['shop','Мой двор'],['gloss','Словарь']];
   const notices = Base.teacher ? 0 : unreadPupilNotices().length;
   const profile = Base.pupil.profile;
   return `<header class="pilot-header"><div class="pilot-header-inner">
-    <button class="pilot-brand" type="button" data-action="go" data-value="${Base.teacher ? 'teacher' : 'home'}"><span class="pilot-brand-icon">${icon('building',21)}</span>Школа ЖКХ</button>
+    ${pilotBrand(Base.teacher?'teacher':'home')}
     ${Base.teacher
       ? '<nav class="pilot-nav" aria-label="Разделы"><button type="button" data-action="go" data-value="teacher" aria-current="page">Кабинет учителя</button></nav>'
       : `<nav class="pilot-nav" aria-label="Разделы">${links.map(([id,label]) => `<button type="button" data-action="go" data-value="${id}" ${section===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav>`}
@@ -147,7 +158,11 @@ function districtHome() {
         <div><h2 id="district-progress-title">Миссии района</h2><strong>${completed} из ${total}</strong></div>
         ${bar(completed,total,'Пройдено миссий')}
         ${action('go','Все миссии','secondary','','lessons')}
-      </section></div>
+      </section>
+      <aside class="district-guide" aria-label="Помощь Домыча">
+        ${domychGuideArt()}<div><strong>Домыч</strong>
+        <button class="welcome-text-button" type="button" data-action="welcome-next">Как всё устроено ${icon('chevron',16)}</button></div>
+      </aside></div>
     </div>`;
 }
 
