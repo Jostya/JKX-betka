@@ -1,11 +1,13 @@
 "use strict";
 
+const yardPathRepair = { slot: 0, name: 'Ремонт дорожки', symbol: 'wrench', target: 300, need: 'Трещины и лужи у подъезда', ready: 'Все дорожки во дворе переложили. Даже после дождя удобно дойти до подъезда, скамеек и площадки.' };
 const pilotJars = [
-  { slot: 0, name: 'Ремонт дорожки', symbol: 'wrench', target: 300, need: 'Трещины и лужи у подъезда', ready: 'По новой дорожке удобно пройти даже после дождя.' },
-  { slot: 2, name: 'Свет на дорожке', symbol: 'sun', upgrade: 'lights-2', target: 300, need: 'Вечером на тропинке темно', ready: 'Вечером видно повороты и края прогулочной дорожки.' },
+  yardPathRepair,
+  { slot: 2, name: 'Свет на дорожке', symbol: 'sun', upgrade: 'lights-2', target: 300, need: 'Вечером на тропинке темно', ready: 'Вечером видно дорожки, вход в дом и границы игровой площадки.' },
   { slot: 1, name: 'Игровая площадка', symbol: 'home', upgrade: 'play-2', target: 300, need: 'Старые качели сняли', ready: 'У детей снова есть качели и горка.' },
-  { slot: 3, name: 'Клумбы', symbol: 'tree', upgrade: 'garden-2', target: 200, need: 'Сад у входа поредел', ready: 'В саду появилось несколько цветников и новые кустарники.' },
+  { slot: 3, name: 'Клумбы', symbol: 'tree', upgrade: 'garden-2', target: 200, need: 'Сад у входа поредел', ready: 'Клумбы и аккуратные кусты появились по всему двору.' },
 ];
+const yardRepairFunded = amounts => amounts?.[yardPathRepair.slot]>=yardPathRepair.target;
 const yardFundSlot = -1;
 const yardFund = { slot: yardFundSlot, name: 'Общая касса', symbol: 'coins' };
 const yardTokenSize = 100;
@@ -73,7 +75,7 @@ function yardBudgetVessel(vessel, tokens, run) {
 function yardBudgetPicture(ready) {
   const description=ready.length?'Работы в плане: '+ready.map(item=>item.name.toLocaleLowerCase('ru')).join(', ')+'.':'Двор до работ.';
   return '<figure class="yard-budget-picture"><div class="yard-budget-image-window">'+
-    pilotYardScene(ready.flatMap(item=>item.upgrade?[item.upgrade]:[]),{repair:ready.some(item=>item.slot===0),label:description})+
+    pilotYardScene(ready.flatMap(item=>item.upgrade?[item.upgrade]:[]),{repair:ready.some(item=>item.slot===yardPathRepair.slot),label:description})+
     '</div><figcaption aria-live="polite"><strong>Прогноз двора</strong><span>'+e(description)+'</span></figcaption></figure>';
 }
 
@@ -211,6 +213,7 @@ const pilotMissionActions = {
     if (!run.amount.some(Boolean)) return tell('bad','Распредели хотя бы один жетон, чтобы показать жителям свой план.');
     run.accepted = true;
     run.yardBudgetScenario=1;
+    if (yardRepairFunded(run.amount)) Base.state.yardPathsRepaired=true;
     delete run.yardSelected;
     finish(5);
     clearTurn();

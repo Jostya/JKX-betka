@@ -389,7 +389,7 @@ const commonActions={
   }
 };
 document.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-action], [data-map-zone]');
+  const button=event.target.closest('button[data-action], [data-map-zone], [data-house-zone]');
   if(!button||button.disabled)return;
   if(button.hasAttribute('data-map-zone')){
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;

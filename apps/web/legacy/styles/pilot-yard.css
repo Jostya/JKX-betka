@@ -65,6 +65,9 @@
 .yard-panorama-base { display: block; width: 100%; height: 100%; object-fit: cover; }
 .yard-panorama-item {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 .yard-overview-stats {
@@ -110,8 +113,9 @@
   padding: 4px 8px; border-radius: 6px; white-space: nowrap; color: #733b29; background: #f8e6d9;
   font-size: .84rem; font-weight: 680;
 }
-.yard-track-picture { display: grid; place-items: center; height: 118px; border-radius: 10px; background: #f1e4d4; }
-.yard-track-picture img { width: 100%; height: 118px; object-fit: cover; border-radius: inherit; }
+.yard-track-picture { display: grid; place-items: center; overflow: hidden; height: 118px; border-radius: 10px; background: #f1e4d4; }
+.yard-track-picture > img { width: 100%; height: 118px; object-fit: cover; border-radius: inherit; }
+.yard-track-picture .yard-panorama { height: 100%; max-width: 100%; border-radius: 0; }
 .yard-track-copy p { margin: 4px 0; color: var(--muted); font-size: .94rem; line-height: 1.35; }
 .yard-track-actions small { width: 100%; color: var(--muted); font-size: .86rem; }
 .yard-track-actions > [data-action="yard-jump"] { width: 100%; }
@@ -131,7 +135,7 @@
 @media (max-width: 380px) {
   .yard-track { padding: 10px; }
   .yard-track-picture { height: 95px; }
-  .yard-track-picture img { height: 95px; }
+  .yard-track-picture > img { height: 95px; }
   .yard-overview-stats dl { grid-template-columns: minmax(0,1fr); }
 }
 .pilot-profile-teacher {

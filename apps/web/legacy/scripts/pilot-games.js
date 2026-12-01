@@ -5,28 +5,47 @@ function pilotGameImage(file, alt) {
     '" width="1536" height="1024" decoding="async" draggable="false">';
 }
 
-// Percent coordinates are relative to house-common-core.webp.
+// Paths and marker positions are aligned with the 900 × 600 house cutaway.
 const houseInspectionRegions=[
-  {x:6.5,y:2,w:85,h:9.8},
-  {x:50.5,y:18,w:6.1,h:44.7},
-  {x:44.6,y:66.8,w:11.2,h:19.1},
-  {x:34.4,y:20,w:15.2,h:50.8},
-  {x:10.5,y:47.4,w:22.7,h:15.8},
-  {x:13.2,y:83.3,w:29.9,h:8},
-  {x:86.8,y:79,w:12.3,h:15.8}
+  {x:436,y:38,path:'M51 62 91 51 281 45V8H309V43L423 22V12H444V23L559 44V8H586V46L797 51 829 62 808 75H72Z'},
+  {x:506,y:247,path:'M489 112H523V172H489Z M489 205H523V268H489Z M489 305H523V377H489Z M525 137H531V150H525Z M525 230H531V243H525Z M525 331H531V346H525Z'},
+  {x:454,y:479,path:'M400 404H510V523H400Z'},
+  {x:365,y:350,path:'M310 156H340L403 121H437V174H404L380 190 411 221H437V270H406L380 291 411 327H437V379H407L376 402 397 423V469L346 433H310Z'},
+  {x:212,y:336,path:'M98 283H299V378H98Z'},
+  {x:282,y:524,path:'M119 500H385V544H119Z M523 500H756V544H523Z'},
+  {x:853,y:541,path:'M814 507H899V571H804V535Z'},
 ];
+const houseFloorNumbers=[
+  {level:4,x:464,y:128},{level:3,x:464,y:220},{level:2,x:464,y:321},{level:1,x:488,y:443},
+];
+
+function houseArtPosition(x,y) {
+  return `--x:${x/9}%;--y:${y/6}%`;
+}
+
+function houseInspectionZone({x,y,path},index,run) {
+  const label=Lesson.house[index][0];
+  const done=run.done.includes(index);
+  const selected=run.select===index;
+  return `<div class="pilot-house-region${done?' is-done':''}${selected?' is-active':''}">
+    <svg viewBox="0 0 900 600" aria-hidden="true">
+      <path d="${path}" data-house-zone data-action="house-select" data-value="${index}" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <button class="pilot-house-zone" type="button" style="${houseArtPosition(x,y)}"
+      data-action="house-select" data-value="${index}" aria-pressed="${selected}"
+      title="${e(label)}" aria-label="${e(label+(done?' · осмотрено':''))}">
+      <span aria-hidden="true">${done?icon('check',12):''}</span>
+    </button>
+  </div>`;
+}
 
 function pilotHouseGame(run) {
   const [name,kind,description,,,symbol]=Lesson.house[run.select];
   const recorded=run.done.includes(run.select);
   const next=Lesson.house.findIndex((_,index)=>!run.done.includes(index));
-  const zones=houseInspectionRegions.map(({x,y,w,h},index)=>{
-    const label=Lesson.house[index][0];
-    const done=run.done.includes(index);
-    return '<button class="pilot-house-zone'+(done?' is-done':'')+'" type="button" style="--x:'+x+'%;--y:'+y+
-      '%;--w:'+w+'%;--h:'+h+'%" data-action="house-select" data-value="'+index+'" aria-pressed="'+(run.select===index)+
-      '" aria-label="'+e(label+(done?' · осмотрено':''))+'"><span>'+e(label)+(done?icon('check',15):'')+'</span></button>';
-  }).join('');
+  const zones=houseInspectionRegions.map((region,index)=>houseInspectionZone(region,index,run)).join('');
+  const floors=houseFloorNumbers.map(({level,x,y})=>`<span class="pilot-house-floor" style="${houseArtPosition(x,y)}"
+    title="${level} этаж" aria-label="${level} этаж">${level}</span>`).join('');
   const folders=houseFolders.map((folder,index)=>{
     const records=run.done.filter(id=>Lesson.house[id][1]===index);
     const marked=index===kind&&(recorded||page.reveal);
@@ -39,8 +58,8 @@ function pilotHouseGame(run) {
   }).join('');
   return '<section class="surface activity pilot-game pilot-game-split pilot-house-game">'+
     '<div class="pilot-house-visual"><div class="pilot-house-art" role="group" aria-label="Объекты на разрезе дома">'+
-    pilotGameImage('house-common-core.webp','Четырёхэтажный дом с общей лестницей и лифтом. Видна одна квартира, вход с улицы и трубы в подвале')+
-    zones+'</div><p class="pilot-game-caption">Нажимай на части дома, чтобы их осмотреть.</p></div>'+
+    pilotGameImage('house-common-core.webp','Четырёхэтажный дом с общей лестницей и лифтом. На втором этаже видна квартира. Внизу вход с улицы и трубы в подвале')+
+    floors+zones+'</div><p class="pilot-game-caption">Нажимай на части дома, чтобы их осмотреть.</p></div>'+
     '<div class="pilot-game-side pilot-house-work"><div class="pilot-game-ticket">'+marker(symbol,23)+'<div>'+
     '<h2 data-focus="house-object" tabindex="-1">'+e(name)+'</h2><p>'+
     e(recorded?'Объект добавлен в ведомость.':'Это имущество собственника или всех жильцов?')+'</p></div></div>'+

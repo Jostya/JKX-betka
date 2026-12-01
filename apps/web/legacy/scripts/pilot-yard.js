@@ -1,30 +1,40 @@
 "use strict";
 
-// Raster crops share the camera and coordinates of the full 1000 × 667 scene.
-const yardSceneAreas = {
-  garden: [0,162,454,367],
+// The bench crops align to the full 1000 × 667 scene.
+const yardSceneCrops = {
   bench: [543,153,1000,369],
-  lights: [0,358,450,667],
-  play: [543,373,1000,667],
-  repair: [424,182,573,667],
 };
 
 function yardRaster(name) {
   return new URL('yard-scenes/'+name+'.webp',artRoot).href;
 }
 
-function yardSceneLayer(name,area,object='') {
-  const [left,top,right,bottom]=yardSceneAreas[area];
-  return `<img class="yard-panorama-item" ${object?`data-yard-object="${object}"`:''} src="${yardRaster(name)}"
-    style="left:${left/10}%;top:${top/667*100}%;width:${(right-left)/10}%;height:${(bottom-top)/667*100}%" alt="" draggable="false">`;
+function yardSceneLayer(name,object,area) {
+  const crop=yardSceneCrops[area];
+  let placement='';
+  if(crop){
+    const [left,top,right,bottom]=crop;
+    placement=` style="left:${left/10}%;top:${top/667*100}%;width:${(right-left)/10}%;height:${(bottom-top)/667*100}%"`;
+  }
+  return `<img class="yard-panorama-item" data-yard-object="${object}" src="${yardRaster(name)}"${placement} alt="" draggable="false">`;
 }
 
 function pilotYardScene(purchases,{repair=false,label}={}) {
   const installed=yardTracks.map(track=>yardCurrentUpgrade(track,purchases)).filter(Boolean);
-  return `<div class="pilot-yard-scene yard-panorama" role="img" aria-label="${e(label??(installed.length?'Двор. Установлено: '+installed.map(item=>item.title).join(', ')+'.':'Двор с садом, прогулочной тропинкой, скамейкой и небольшой игровой площадкой.'))}">
+  const changes=installed.map(item=>item.title);
+  if(repair)changes.unshift('дорожки отремонтированы');
+  const description=changes.length?'Двор. '+changes.join(', ')+'.':
+    'Двор с садом, прогулочной тропинкой, скамейкой и небольшой игровой площадкой.';
+  const layers=['bench','garden','play','lights'].map(track=>{
+    const item=installed.find(item=>item.track===track);
+    if(!item)return '';
+    const name=track+(yardSceneCrops[track]?'-':'-full-')+item.level;
+    return yardSceneLayer(name,item.id,track);
+  });
+  return `<div class="pilot-yard-scene yard-panorama" role="img" aria-label="${e(label??description)}">
     <img class="yard-panorama-base" src="${yardRaster('base')}" width="1536" height="1024" alt="" draggable="false">
-    ${installed.map(item=>yardSceneLayer(item.track+'-'+item.level,item.track,item.id)).join('')}
-    ${repair?yardSceneLayer('repair','repair'):''}
+    ${repair?yardSceneLayer('paths-repaired','repair'):''}
+    ${layers.join('')}
   </div>`;
 }
 
@@ -49,7 +59,9 @@ function pilotYardUpgrade(track,purchases,coins) {
   const item=next??current;
   const level=current?.level??0;
   return `<article class="yard-track"><header><h3 tabindex="-1" data-focus="yard-track-${track.id}">${e(track.title)}</h3><span>${level} из ${track.levels.length}</span></header>
-    <div class="yard-track-picture"><img src="${yardRaster(item.track+'-'+item.level)}" alt="" loading="lazy"></div>
+    <div class="yard-track-picture">${item.track==='bench'||item.track==='play'?
+      `<img src="${yardRaster(item.track+'-'+item.level)}" alt="" loading="lazy">`:
+      pilotYardScene([item.id],{label:item.title})}</div>
     <div class="yard-track-copy"><strong>${e(item.title)}</strong><p>${e(item.detail)}</p></div>
     <div class="yard-track-actions">${next?`
       <span class="pilot-yard-price">${icon('coins',18)} ${pilotYardCoins(next.cost)}</span>
@@ -61,7 +73,8 @@ function pilotYardUpgrade(track,purchases,coins) {
 }
 
 function pilotYardScreen() {
-  const {purchases}=Base.pupil;
+  const {purchases,budget,yardPathsRepaired}=Base.pupil;
+  const repaired=yardPathsRepaired||yardRepairFunded(budget);
   const {coins}=score(Base.pupil);
   const stages=yardTracks.flatMap(track=>track.levels);
   const installed=stages.filter(item=>purchases.includes(item.id)).length;
@@ -70,13 +83,14 @@ function pilotYardScreen() {
     <header class="pilot-yard-header"><div><h1 data-focus="heading" tabindex="-1">Мой двор</h1><p>Обустраивай двор за монеты из миссий.</p></div>
       <p class="pilot-yard-balance" aria-label="Баланс: ${pilotYardCoins(coins)}">${icon('coins',23)}<strong>${pilotYardCoins(coins)}</strong></p></header>
     <div class="yard-overview-grid">
-      ${pilotYardScene(purchases)}
+      ${pilotYardScene(purchases,{repair:repaired})}
       <aside class="yard-overview-stats" aria-labelledby="yard-now">
         <h2 id="yard-now" tabindex="-1">${status}</h2><p>Установлено ${installed} из ${stages.length} улучшений</p>
         <dl>${yardTracks.map(track=>{
           const level=yardCurrentUpgrade(track,purchases)?.level??0;
           return `<div><dt>${icon(track.icon,20)} ${e(track.title)}</dt><dd>${level} из ${track.levels.length}</dd>${bar(level,track.levels.length,track.title)}</div>`;
         }).join('')}</dl>
+        ${repaired?'<p>Дорожки отремонтированы по плану жителей.</p>':''}
         ${purchases.includes('sorting')?'<p>Контейнеры для сортировки уже установлены.</p>':''}
         <div class="yard-overview-actions">
           ${installed<stages.length?action('yard-jump','К улучшениям','','','catalog'):''}
