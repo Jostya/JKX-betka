@@ -52,4 +52,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end();
   }
-}).listen(port, host, () => console.log('Школа ЖКХ: http://' + host + ':' + port));
+}).listen(port, host, () => console.log('Уроки ЖКХ: http://' + host + ':' + port));

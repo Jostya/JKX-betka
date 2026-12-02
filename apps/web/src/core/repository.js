@@ -16,7 +16,7 @@ const database = new Promise((resolve, reject) => {
     resolve(db);
   };
   request.onerror = () => reject(request.error);
-  request.onblocked = () => reject(new Error('Закройте другие вкладки школы и обновите страницу.'));
+  request.onblocked = () => reject(new Error('Закройте другие вкладки платформы и обновите страницу.'));
 });
 
 async function transaction(names, mode, run) {

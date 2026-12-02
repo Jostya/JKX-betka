@@ -28,7 +28,7 @@ export function shell({ teacher, home, body }) {
   const navigation = teacher ? 'Мои уроки' : 'Маршрут';
   return `<div class="layout ${teacher ? 'is-teacher' : ''}">
     <header class="topbar"><div class="top-inner">
-      <a class="brand" href="${roleHome}"><span class="brand-mark">${icon('home')}</span><span>Школа ЖКХ</span></a>
+      <a class="brand" href="${roleHome}"><span class="brand-mark">${icon('home')}</span><span>Уроки ЖКХ</span></a>
       <nav aria-label="Навигация"><a class="top-nav" href="${roleHome}" ${home ? 'aria-current="page"' : ''}>${icon(teacher ? 'book' : 'route')}${navigation}</a></nav>
       <a class="role-link" href="${teacher ? '#/' : '#/teacher'}" aria-label="${teacher ? 'Вернуться в режим ученика' : 'Кабинет учителя'}">
         ${icon(teacher ? 'route' : 'staff')}<span>${teacher ? 'К ученику' : 'Учителю'}</span>

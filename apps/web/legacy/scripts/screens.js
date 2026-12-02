@@ -1,7 +1,7 @@
 "use strict";
 
 function brand(){
-  return '<button type="button" class="brand" data-action="go" data-value="home"><span class="brandmark">'+icon('building',24)+'</span><strong>Школа ЖКХ</strong></button>';
+  return '<button type="button" class="brand" data-action="go" data-value="home"><span class="brandmark">'+icon('building',24)+'</span><strong>Уроки ЖКХ</strong></button>';
 }
 function sidebar(){
   const n=Base.pupil.completed.length;
@@ -13,7 +13,7 @@ function sidebar(){
 function topbar(){
   const info=score(Base.pupil);
   const text=({home:'Район',map:'Карта района',library:'Теория',theory:'Теория',mission:'Миссия',lessons:'Миссии',shop:'Двор',gloss:'Словарь',awards:'Награды',profile:'Мой профиль',stats:'Статистика',teacher:'Учителю',certificate:'Сертификат',authored:'Урок'})[page.screen];
-  return '<header class="topbar district-topbar"><div class="row"><button class="icon-btn menu-toggle" type="button" data-action="menu" aria-label="Меню" aria-controls="sidebar" aria-expanded="'+page.menu+'">'+icon('menu',19)+'</button><div class="crumb">'+icon('home',16)+'<span>Школа ЖКХ</span>'+icon('chevron',12)+'<b>'+e(text)+'</b></div></div><div class="top-actions">'+
+  return '<header class="topbar district-topbar"><div class="row"><button class="icon-btn menu-toggle" type="button" data-action="menu" aria-label="Меню" aria-controls="sidebar" aria-expanded="'+page.menu+'">'+icon('menu',19)+'</button><div class="crumb">'+icon('home',16)+'<span>Уроки ЖКХ</span>'+icon('chevron',12)+'<b>'+e(text)+'</b></div></div><div class="top-actions">'+
     (Base.teacher?'<span class="chip teacher-label">'+icon('teacher',15)+'Класс</span><button type="button" class="icon-btn" data-action="go" data-value="teacher" aria-label="План урока" title="План урока">'+icon('book',17)+'</button><button type="button" class="icon-btn" data-action="project" aria-label="'+(page.project?'Выйти из полноэкранного режима':'Полноэкранный режим')+'" title="Полноэкранный режим">'+icon('expand',17)+'</button>':'<button type="button" class="chip xp" data-action="go" data-value="awards" aria-label="Награды. Опыт '+info.xp+'">'+icon('bolt',15)+info.xp+' XP</button><button type="button" class="chip cash" data-action="go" data-value="shop" aria-label="Улучшения района. Монеты: '+info.coins+'" title="Потратить монеты">'+icon('coins',15)+info.coins+'</button>')+
     '<button class="user-icon" type="button" data-action="'+(Base.teacher?'mode':'go')+'" data-value="profile" aria-label="'+(Base.teacher?'Режим ученика':'Мой профиль')+'" title="'+(Base.teacher?'Режим ученика':'Мой профиль')+'">'+icon(Base.teacher?'home':'profile',17)+'</button></div></header>';
 }
@@ -100,7 +100,7 @@ function certificateScreen(){
   const data=Base.pupil;
   if(!data.date||data.completed.length!==TOTAL)return back('lessons','К уроку')+pageHead('Сертификат откроется после урока','Пройди все восемь миссий и итоговый экзамен.');
   return back('profile','Мой профиль')+pageHead('Сертификат','Готов к печати или сохранению в PDF через меню печати.')+
-    '<article class="cert">'+marker('award',34)+'<div class="eyebrow">Школа ЖКХ</div><h2>Сертификат прохождения</h2><p>Урок 1 «Основы ЖКХ»</p><h3>'+e(score(data).rank)+'</h3><p>'+e(TOTAL+' миссий пройдено · '+data.best+'/'+Lesson.quiz.length+' за экзамен · '+sequenceDay())+'</p></article>'+
+    '<article class="cert">'+marker('award',34)+'<div class="eyebrow">Уроки ЖКХ</div><h2>Сертификат прохождения</h2><p>Урок 1 «Основы ЖКХ»</p><h3>'+e(score(data).rank)+'</h3><p>'+e(TOTAL+' миссий пройдено · '+data.best+'/'+Lesson.quiz.length+' за экзамен · '+sequenceDay())+'</p></article>'+
     '<div class="cert-actions row">'+action('print','Печать / PDF','','print')+action('go','На карту','secondary','map','home')+'</div>';
 }
 function teacherScreen(){

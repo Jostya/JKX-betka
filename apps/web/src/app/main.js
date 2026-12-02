@@ -73,7 +73,7 @@ async function render(focus = true, focusMission = false) {
       link(teacher ? '#/teacher' : '#/', teacher ? 'Мои уроки' : 'К маршруту');
     app.innerHTML = shell({ teacher, home: teacher ? !page : area !== 'lesson', body: body ?? fallback });
     const title = app.querySelector('h1');
-    document.title = title.textContent + ' · Школа ЖКХ';
+    document.title = title.textContent + ' · Уроки ЖКХ';
     if (focus) {
       window.scrollTo(0, 0);
       const mission = focusMission && app.querySelector('#mission-heading');
@@ -87,7 +87,7 @@ async function render(focus = true, focusMission = false) {
     }
   } catch {
     if (version !== renderVersion || from !== location.hash) return;
-    app.innerHTML = `<main class="loading"><h1>Не удалось открыть школу</h1><p>Обновите страницу. Если ошибка повторится, проверьте настройки хранения данных в браузере.</p><button class="button primary" data-action="reload">Обновить страницу</button></main>`;
+    app.innerHTML = `<main class="loading"><h1>Не удалось открыть платформу</h1><p>Обновите страницу. Если ошибка повторится, проверьте настройки хранения данных в браузере.</p><button class="button primary" data-action="reload">Обновить страницу</button></main>`;
   }
 }
 

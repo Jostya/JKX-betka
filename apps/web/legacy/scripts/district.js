@@ -66,7 +66,7 @@ function activeDistrictSection() {
 function pilotBrand(target) {
   return `<button class="pilot-brand" type="button" data-action="go" data-value="${target}">
     <img class="pilot-brand-portrait" src="${new URL('domych-brand.webp',artRoot)}" width="42" height="35" alt="">
-    <span>Школа <strong>ЖКХ</strong></span>
+    <span>Уроки <strong>ЖКХ</strong></span>
   </button>`;
 }
 
