@@ -16,11 +16,13 @@ const pilotMissions = {
 };
 
 const pilotGroups = [
-  { title: 'Мой дом', subtitle: 'Многоквартирный дом', place: 0, missions: [0, 1, 5] },
+  { title: 'Мой дом', subtitle: 'Многоквартирный дом', place: 0, missions: [0, 1] },
   { title: 'Наш двор', subtitle: 'Часть участка дома', place: 7, missions: [5, 6] },
-  { title: 'Диспетчерская', subtitle: 'Управляющая компания', place: 2, missions: [3] },
+  { title: Lesson.places[2][0], subtitle: '', place: 2, missions: [3] },
   { title: 'Переработка', subtitle: 'Контейнерная площадка', place: 8, missions: [4] },
 ];
+
+const pilotOrder = pilotGroups.flatMap(group => group.missions);
 
 const districtMapAreas = [
   '263,299 317,211 599,195 613,231 613,339 428,340 427,370 392,372 353,461 272,462',
@@ -131,14 +133,15 @@ function districtMissionLink(index) {
 function districtLocation(selected) {
   const place = Lesson.places[selected];
   const group = pilotGroups.find(item => item.place === selected);
-  const description = selected === 0 ? 'Загляни в подъезд, проследи, как в дом поступают ресурсы, или возьмись за бюджет двора.'
+  const subtitle = group?.subtitle ?? place?.[1] ?? 'Мой район';
+  const description = selected === 0 ? 'Начни с осмотра дома или выбери любую миссию района.'
     : selected === 7 ? 'От подъезда сюда ведёт дорожка. Здесь соседи играют, отдыхают и решают общие дела.'
     : place?.[2] ?? 'Начни со своего дома или выбери на карте место, о котором хочется узнать.';
-  const available = group?.missions ?? (place && Object.hasOwn(pilotMissions,place[3]) ? [place[3]] : []);
+  const available = selected === 0 ? pilotOrder : group?.missions ?? (place && Object.hasOwn(pilotMissions,place[3]) ? [place[3]] : []);
   const current = Base.pupil.current;
   const resume = Object.hasOwn(pilotMissions,current)&&!Base.pupil.completed.includes(current);
   return `<div class="district-location-heading">${marker(place?.[4]??'map',23)}<div>
-          <p class="pilot-eyebrow">${e(group?.subtitle??place?.[1]??'Мой район')}</p>
+          ${subtitle ? `<p class="pilot-eyebrow">${e(subtitle)}</p>` : ''}
           <h2 id="selected-place-title" tabindex="-1" data-focus="selected-place">${e(group?.title??place?.[0]??'Начни с дома')}</h2>
         </div></div><p>${e(description)}</p>
         ${selected===null?action('pilot-place','Найти мой дом','','',0):''}
@@ -170,7 +173,6 @@ function districtHome() {
 }
 
 function pilotMissionIndex() {
-  const places = pilotGroups.map(group=>group.place===0?{...group,missions:[0,1]}:group);
   return pageHead('Миссии района', 'Выбери задание по месту. Начатую миссию можно продолжить с карты.') +
-    `<div class="district-mission-index">${places.map(pilotMissionGroup).join('')}</div>`;
+    `<div class="district-mission-index">${pilotGroups.map(pilotMissionGroup).join('')}</div>`;
 }

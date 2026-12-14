@@ -125,7 +125,6 @@ function examGame(run){
 function missionScreen(){
   const index=page.mission, row=Lesson.rewards[index], run=Base.state.runs[index];
   const pilot=Base.teacher?null:pilotMissions[index];
-  const pilotOrder=[...new Set(pilotGroups.flatMap(group=>group.missions))];
   const position=pilotOrder.indexOf(index);
   const complete=doneCount(index)===COUNT[index]&&(index!==5||run.accepted);
   let progress=doneCount(index), total=COUNT[index];

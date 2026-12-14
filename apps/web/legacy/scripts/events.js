@@ -115,11 +115,10 @@ modal.addEventListener('close',()=>{
 });
 function showPlace(index,trigger){
   const [title,type,body,target,symbol]=Lesson.places[index];
-  const available=isOpen(target);
-  const extra=index===2&&isOpen(3)?action('modal-mission','Диспетчерская','secondary','headset',3):'';
+  const available=validMission(target)&&isOpen(target);
   showModal(title,'<div class="eyebrow">'+e(type)+'</div><p>'+e(body)+'</p>'+
-    (available?'':'<p class="fine">'+e('Тема «'+Lesson.rewards[target][0]+'» откроется после предыдущей темы.')+'</p>'),
-    action('close','Закрыть','secondary')+extra+(available?action('modal-mission',Base.teacher?'К игре':'К теме','','arrow',target):''),symbol,trigger);
+    (available||!validMission(target)?'':'<p class="fine">'+e('Тема «'+Lesson.rewards[target][0]+'» откроется после предыдущей темы.')+'</p>'),
+    action('close','Закрыть','secondary')+(available?action('modal-mission',Base.teacher?'К игре':'К теме','','arrow',target):''),symbol,trigger);
 }
 async function setProjection(on){
   page.project=on;
